@@ -6,6 +6,9 @@ import os
 import sys
 from elasticsearch import Elasticsearch
 from datetime import datetime
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
 def test_connection():
