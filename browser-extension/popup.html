@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishNChips</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 400px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    .header {
+      text-align: center;
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .header p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 15px;
+    }
+
+    .status-safe {
+      background-color: #d4edda;
+      color: #155724;
+    }
+
+    .status-warning {
+      background-color: #fff3cd;
+      color: #856404;
+    }
+
+    .status-danger {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+
+    .current-url {
+      margin-bottom: 15px;
+    }
+
+    .current-url h3 {
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: #555;
+    }
+
+    .url-display {
+      background: #f5f5f5;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      word-break: break-all;
+      color: #333;
+      font-family: 'Courier New', monospace;
+    }
+
+    .risk-meter {
+      margin: 15px 0;
+    }
+
+    .risk-meter h3 {
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: #555;
+    }
+
+    .risk-bar {
+      width: 100%;
+      height: 24px;
+      background: #e0e0e0;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .risk-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4caf50, #ffc107, #f44336);
+      transition: width 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 8px;
+      color: white;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .features-list {
+      margin: 15px 0;
+    }
+
+    .features-list h3 {
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: #555;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .feature-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+
+    .feature-safe {
+      background-color: #4caf50;
+      color: white;
+    }
+
+    .feature-danger {
+      background-color: #f44336;
+      color: white;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background-color: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: #5568d3;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background-color: #e0e0e0;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background-color: #d0d0d0;
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .stats {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 6px;
+      color: #666;
+    }
+
+    .stat-value {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #666;
+    }
+
+    .spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🛡️ PhishNChips</h1>
+      <p>Distributed Phishing Intelligence</p>
+    </div>
+
+    <div id="loading" class="card loading">
+      <div class="spinner"></div>
+      <p>Analyzing current page...</p>
+    </div>
+
+    <div id="content" style="display: none;">
+      <div class="card">
+        <div id="statusBadge" class="status-badge"></div>
+        
+        <div class="current-url">
+          <h3>Current Page:</h3>
+          <div id="urlDisplay" class="url-display"></div>
+        </div>
+
+        <div class="risk-meter">
+          <h3>Risk Score:</h3>
+          <div class="risk-bar">
+            <div id="riskFill" class="risk-fill"></div>
+          </div>
+        </div>
+
+        <div class="features-list" id="featuresList">
+          <h3>Security Indicators:</h3>
+        </div>
+
+        <div class="actions">
+          <button id="reportBtn" class="btn btn-primary">Report Threat</button>
+          <button id="refreshBtn" class="btn btn-secondary">Refresh</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat-item">
+            <span>Region:</span>
+            <span class="stat-value" id="regionValue">US</span>
+          </div>
+          <div class="stat-item">
+            <span>Pending Reports:</span>
+            <span class="stat-value" id="pendingValue">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
+

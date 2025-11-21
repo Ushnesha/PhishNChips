@@ -1,0 +1,100 @@
+{
+  "description": "PhishNChips ML-based risk scoring pipeline",
+  "processors": [
+    {
+      "script": {
+        "description": "Extract URL features for ML model",
+        "lang": "painless",
+        "source": """
+          // Extract features from URL
+          String url = ctx.url;
+          
+          // Feature 1: Has HTTPS
+          ctx.features = new HashMap();
+          ctx.features.has_https = url.startsWith('https://');
+          
+          // Feature 2: URL length
+          ctx.features.url_length = url.length();
+          
+          // Feature 3: Contains suspicious keywords
+          def suspiciousKeywords = ['login', 'verify', 'account', 'update', 'secure', 'banking'];
+          ctx.features.has_suspicious_keyword = false;
+          for (keyword in suspiciousKeywords) {
+            if (url.toLowerCase().contains(keyword)) {
+              ctx.features.has_suspicious_keyword = true;
+              break;
+            }
+          }
+          
+          // Feature 4: Has IP address pattern
+          ctx.features.is_ip_address = url.matches('.*\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}.*');
+          
+          // Feature 5: Suspicious TLD
+          def suspiciousTLDs = ['.tk', '.ml', '.ga', '.cf', '.gq', '.xyz'];
+          ctx.features.has_suspicious_tld = false;
+          for (tld in suspiciousTLDs) {
+            if (url.endsWith(tld)) {
+              ctx.features.has_suspicious_tld = true;
+              break;
+            }
+          }
+          
+          // Feature 6: Has @ symbol (phishing indicator)
+          ctx.features.has_at_symbol = url.contains('@');
+        """
+      }
+    },
+    {
+      "inference": {
+        "description": "Run ML model to predict risk score",
+        "model_id": "phishing-detection-model",
+        "field_map": {
+          "features.has_https": "has_https",
+          "features.url_length": "url_length",
+          "features.has_suspicious_keyword": "has_suspicious_keyword",
+          "features.is_ip_address": "is_ip_address",
+          "features.has_suspicious_tld": "has_suspicious_tld",
+          "features.has_at_symbol": "has_at_symbol"
+        },
+        "target_field": "ml_inference",
+        "inference_config": {
+          "regression": {
+            "results_field": "predicted_risk_score"
+          }
+        }
+      }
+    },
+    {
+      "script": {
+        "description": "Extract risk score from ML inference",
+        "lang": "painless",
+        "source": """
+          // Get predicted risk score from ML model
+          if (ctx.ml_inference?.predicted_risk_score != null) {
+            ctx.risk_score = ctx.ml_inference.predicted_risk_score;
+          } else {
+            // Fallback to heuristic if ML fails
+            double score = 0.0;
+            if (!ctx.features.has_https) score += 0.2;
+            if (ctx.features.has_suspicious_keyword) score += 0.3;
+            if (ctx.features.is_ip_address) score += 0.3;
+            if (ctx.features.has_suspicious_tld) score += 0.2;
+            if (ctx.features.has_at_symbol) score += 0.2;
+            ctx.risk_score = Math.min(score, 1.0);
+          }
+          
+          // Clean up temporary fields
+          ctx.remove('ml_inference');
+        """
+      }
+    },
+    {
+      "set": {
+        "description": "Add processing metadata",
+        "field": "ml_processed",
+        "value": true
+      }
+    }
+  ]
+}
+

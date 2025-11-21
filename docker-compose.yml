@@ -1,0 +1,148 @@
+version: '3.8'
+
+services:
+  # Elasticsearch Node 1 (US-East Region)
+  elasticsearch-us:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: es-us-east
+    environment:
+      - node.name=es-us-east
+      - cluster.name=phishnchips-cluster
+      - discovery.seed_hosts=elasticsearch-eu,elasticsearch-asia
+      - cluster.initial_master_nodes=es-us-east,es-eu-central,es-asia-south
+      - bootstrap.memory_lock=true
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - xpack.security.enabled=false
+      - xpack.security.enrollment.enabled=false
+      - node.attr.region=us-east
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - es-us-data:/usr/share/elasticsearch/data
+    ports:
+      - 9200:9200
+    networks:
+      - phish-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Elasticsearch Node 2 (EU-Central Region)
+  elasticsearch-eu:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: es-eu-central
+    environment:
+      - node.name=es-eu-central
+      - cluster.name=phishnchips-cluster
+      - discovery.seed_hosts=elasticsearch-us,elasticsearch-asia
+      - cluster.initial_master_nodes=es-us-east,es-eu-central,es-asia-south
+      - bootstrap.memory_lock=true
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - xpack.security.enabled=false
+      - xpack.security.enrollment.enabled=false
+      - node.attr.region=eu-central
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - es-eu-data:/usr/share/elasticsearch/data
+    ports:
+      - 9201:9200
+    networks:
+      - phish-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Elasticsearch Node 3 (Asia-South Region)
+  elasticsearch-asia:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: es-asia-south
+    environment:
+      - node.name=es-asia-south
+      - cluster.name=phishnchips-cluster
+      - discovery.seed_hosts=elasticsearch-us,elasticsearch-eu
+      - cluster.initial_master_nodes=es-us-east,es-eu-central,es-asia-south
+      - bootstrap.memory_lock=true
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - xpack.security.enabled=false
+      - xpack.security.enrollment.enabled=false
+      - node.attr.region=asia-south
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - es-asia-data:/usr/share/elasticsearch/data
+    ports:
+      - 9202:9200
+    networks:
+      - phish-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Kibana
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.11.0
+    container_name: kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch-us:9200
+      - SERVER_NAME=kibana
+      - SERVER_HOST=0.0.0.0
+    ports:
+      - 5601:5601
+    networks:
+      - phish-network
+    depends_on:
+      - elasticsearch-us
+      - elasticsearch-eu
+      - elasticsearch-asia
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5601/api/status || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # FastAPI Backend Service
+  api-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: phish-api
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch-us:9200,http://elasticsearch-eu:9200,http://elasticsearch-asia:9200
+      - API_PORT=8000
+    ports:
+      - 8000:8000
+    networks:
+      - phish-network
+    depends_on:
+      - elasticsearch-us
+      - elasticsearch-eu
+      - elasticsearch-asia
+    volumes:
+      - ./backend:/app
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+volumes:
+  es-us-data:
+    driver: local
+  es-eu-data:
+    driver: local
+  es-asia-data:
+    driver: local
+
+networks:
+  phish-network:
+    driver: bridge
+

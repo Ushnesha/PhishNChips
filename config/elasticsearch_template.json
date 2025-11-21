@@ -1,0 +1,74 @@
+{
+  "index_patterns": ["phish-*"],
+  "template": {
+    "settings": {
+      "number_of_shards": 2,
+      "number_of_replicas": 2,
+      "refresh_interval": "1s",
+      "index": {
+        "codec": "best_compression",
+        "max_result_window": 10000
+      }
+    },
+    "mappings": {
+      "properties": {
+        "url": {
+          "type": "keyword",
+          "fields": {
+            "text": {
+              "type": "text",
+              "analyzer": "standard"
+            }
+          }
+        },
+        "risk_score": {
+          "type": "float"
+        },
+        "region": {
+          "type": "keyword"
+        },
+        "timestamp": {
+          "type": "date",
+          "format": "strict_date_optional_time||epoch_millis"
+        },
+        "user_agent": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "type": "keyword",
+              "ignore_above": 256
+            }
+          }
+        },
+        "reported_by": {
+          "type": "keyword"
+        },
+        "metadata": {
+          "type": "object",
+          "enabled": true
+        },
+        "location": {
+          "type": "geo_point"
+        },
+        "domain": {
+          "type": "keyword"
+        },
+        "tld": {
+          "type": "keyword"
+        },
+        "has_https": {
+          "type": "boolean"
+        },
+        "is_ip_address": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "priority": 500,
+  "version": 1,
+  "_meta": {
+    "description": "Index template for PhishNChips phishing intelligence data"
+  }
+}
+

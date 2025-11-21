@@ -1,0 +1,1102 @@
+[
+  {
+    "url": "https://account-verify.gq",
+    "region": "ASIA",
+    "timestamp": "2025-10-26T03:53:46.599520Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://microsoft.com",
+    "region": "US",
+    "timestamp": "2025-10-29T21:29:30.674955Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://amazon-update.xyz",
+    "region": "US",
+    "timestamp": "2025-10-30T08:26:00.463699Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon-update.xyz",
+    "region": "ASIA",
+    "timestamp": "2025-10-27T15:57:51.309608Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://google.com",
+    "region": "ASIA",
+    "timestamp": "2025-11-01T02:22:47.846332Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://github.com",
+    "region": "ASIA",
+    "timestamp": "2025-10-27T01:08:15.538527Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://microsoft.com",
+    "region": "EU",
+    "timestamp": "2025-10-26T16:48:53.626186Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://update-info.xyz",
+    "region": "EU",
+    "timestamp": "2025-10-28T10:05:17.998602Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://github.com",
+    "region": "ASIA",
+    "timestamp": "2025-10-31T10:31:07.322003Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://microsoft.com",
+    "region": "ASIA",
+    "timestamp": "2025-10-28T17:42:10.213722Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "US",
+    "timestamp": "2025-10-27T18:08:37.046527Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://microsoft.com",
+    "region": "ASIA",
+    "timestamp": "2025-11-01T01:32:17.610161Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://banking-secure.cf",
+    "region": "US",
+    "timestamp": "2025-10-30T10:53:24.909418Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://apple-verify.cf",
+    "region": "ASIA",
+    "timestamp": "2025-10-28T02:36:20.139160Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://banking-secure.tk",
+    "region": "ASIA",
+    "timestamp": "2025-10-29T12:33:16.514950Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://google.com",
+    "region": "US",
+    "timestamp": "2025-10-31T21:25:57.014003Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://microsoft-account.xyz",
+    "region": "EU",
+    "timestamp": "2025-11-01T01:23:40.561588Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "US",
+    "timestamp": "2025-10-28T13:00:46.624681Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://github.com",
+    "region": "EU",
+    "timestamp": "2025-10-28T07:04:34.768817Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://github.com",
+    "region": "EU",
+    "timestamp": "2025-10-27T02:38:11.770169Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "ASIA",
+    "timestamp": "2025-10-28T15:02:27.710067Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "ASIA",
+    "timestamp": "2025-10-26T03:06:15.494703Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://google.com",
+    "region": "EU",
+    "timestamp": "2025-10-26T07:27:49.763229Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://microsoft.com",
+    "region": "EU",
+    "timestamp": "2025-10-28T00:28:01.881863Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://banking-secure.tk",
+    "region": "US",
+    "timestamp": "2025-10-29T13:43:07.635956Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://microsoft.com",
+    "region": "US",
+    "timestamp": "2025-10-27T02:43:17.582335Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "US",
+    "timestamp": "2025-10-30T03:30:43.616213Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://github.com",
+    "region": "US",
+    "timestamp": "2025-10-30T23:05:08.771665Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://microsoft-account.xyz",
+    "region": "EU",
+    "timestamp": "2025-10-31T16:25:42.301939Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://microsoft.com",
+    "region": "ASIA",
+    "timestamp": "2025-10-28T23:54:43.025900Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://microsoft.com",
+    "region": "EU",
+    "timestamp": "2025-10-28T23:04:28.789703Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon-update.tk",
+    "region": "US",
+    "timestamp": "2025-11-01T21:27:26.333987Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://update-info.xyz",
+    "region": "ASIA",
+    "timestamp": "2025-10-26T20:01:47.584193Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://account-verify.xyz",
+    "region": "ASIA",
+    "timestamp": "2025-11-01T02:23:58.236666Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://apple-verify.cf",
+    "region": "EU",
+    "timestamp": "2025-10-25T23:32:12.354434Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "ASIA",
+    "timestamp": "2025-10-27T05:08:28.620363Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://paypal-security.ga",
+    "region": "EU",
+    "timestamp": "2025-10-30T09:47:26.875554Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://paypal-security.xyz",
+    "region": "ASIA",
+    "timestamp": "2025-10-26T20:07:31.660328Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://microsoft.com",
+    "region": "ASIA",
+    "timestamp": "2025-10-26T00:58:38.831014Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://github.com",
+    "region": "ASIA",
+    "timestamp": "2025-10-30T16:33:23.600567Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "US",
+    "timestamp": "2025-10-29T17:13:19.111907Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://account-verify.cf",
+    "region": "EU",
+    "timestamp": "2025-10-28T02:15:31.595521Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://google.com",
+    "region": "ASIA",
+    "timestamp": "2025-10-26T04:17:43.292332Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "EU",
+    "timestamp": "2025-10-26T14:51:38.859350Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://microsoft.com",
+    "region": "EU",
+    "timestamp": "2025-10-28T15:23:34.509863Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "ASIA",
+    "timestamp": "2025-11-01T11:04:48.065444Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://github.com",
+    "region": "EU",
+    "timestamp": "2025-10-25T23:22:57.441501Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://apple-verify.ga",
+    "region": "EU",
+    "timestamp": "2025-10-29T03:43:34.630722Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://account-verify.cf",
+    "region": "US",
+    "timestamp": "2025-10-30T00:20:46.310540Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://microsoft.com",
+    "region": "ASIA",
+    "timestamp": "2025-11-01T07:32:04.275371Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://update-info.xyz",
+    "region": "EU",
+    "timestamp": "2025-11-01T05:35:46.577490Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://paypal-security.ml",
+    "region": "US",
+    "timestamp": "2025-10-30T04:23:03.290728Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "US",
+    "timestamp": "2025-10-26T19:24:44.497939Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://github.com",
+    "region": "ASIA",
+    "timestamp": "2025-10-30T23:16:01.732621Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://amazon-update.ga",
+    "region": "US",
+    "timestamp": "2025-10-29T13:09:02.168519Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://github.com",
+    "region": "US",
+    "timestamp": "2025-10-29T01:47:31.336976Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://google.com",
+    "region": "US",
+    "timestamp": "2025-10-29T19:25:24.259172Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://secure-login.ml",
+    "region": "ASIA",
+    "timestamp": "2025-10-26T18:11:46.635499Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://google.com",
+    "region": "ASIA",
+    "timestamp": "2025-11-01T21:53:48.718779Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://update-info.ga",
+    "region": "EU",
+    "timestamp": "2025-10-28T15:54:08.352749Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://amazon-update.cf",
+    "region": "EU",
+    "timestamp": "2025-10-30T01:15:13.081322Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://google.com",
+    "region": "ASIA",
+    "timestamp": "2025-10-27T18:19:55.696575Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://github.com",
+    "region": "ASIA",
+    "timestamp": "2025-10-27T19:49:46.939014Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://google.com",
+    "region": "ASIA",
+    "timestamp": "2025-10-30T13:20:55.161738Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "EU",
+    "timestamp": "2025-10-30T13:07:38.794873Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "EU",
+    "timestamp": "2025-10-28T02:27:17.188642Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "US",
+    "timestamp": "2025-10-29T13:11:14.745367Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://secure-login.xyz",
+    "region": "EU",
+    "timestamp": "2025-10-25T23:51:41.160647Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://microsoft-account.xyz",
+    "region": "EU",
+    "timestamp": "2025-10-30T09:37:32.412375Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "EU",
+    "timestamp": "2025-10-27T10:56:03.685565Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://google.com",
+    "region": "EU",
+    "timestamp": "2025-11-01T14:41:49.296665Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "EU",
+    "timestamp": "2025-10-26T17:02:42.615279Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://google.com",
+    "region": "EU",
+    "timestamp": "2025-10-27T09:39:30.803392Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://github.com",
+    "region": "ASIA",
+    "timestamp": "2025-11-01T10:32:57.244396Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "US",
+    "timestamp": "2025-11-01T14:02:40.991940Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://google.com",
+    "region": "EU",
+    "timestamp": "2025-10-30T20:14:39.871257Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://microsoft.com",
+    "region": "ASIA",
+    "timestamp": "2025-10-31T13:26:32.110595Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://microsoft-account.ml",
+    "region": "ASIA",
+    "timestamp": "2025-10-29T01:33:44.417213Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://microsoft-account.ga",
+    "region": "EU",
+    "timestamp": "2025-11-01T16:53:37.012677Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://microsoft.com",
+    "region": "US",
+    "timestamp": "2025-10-29T15:46:54.760848Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://microsoft.com",
+    "region": "ASIA",
+    "timestamp": "2025-11-01T16:29:09.533461Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://update-info.ga",
+    "region": "EU",
+    "timestamp": "2025-10-30T19:32:44.195608Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon-update.ml",
+    "region": "US",
+    "timestamp": "2025-10-31T11:54:32.264359Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://github.com",
+    "region": "US",
+    "timestamp": "2025-10-30T12:44:53.611800Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://amazon-update.gq",
+    "region": "ASIA",
+    "timestamp": "2025-10-30T03:03:11.579780Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "ASIA",
+    "timestamp": "2025-10-30T10:35:12.014139Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://github.com",
+    "region": "EU",
+    "timestamp": "2025-10-31T19:43:58.292319Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "US",
+    "timestamp": "2025-10-29T00:39:16.163341Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://account-verify.cf",
+    "region": "EU",
+    "timestamp": "2025-10-31T20:18:04.631431Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://github.com",
+    "region": "US",
+    "timestamp": "2025-10-29T11:32:32.775974Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://secure-login.cf",
+    "region": "EU",
+    "timestamp": "2025-10-30T02:16:46.846424Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://banking-secure.ga",
+    "region": "US",
+    "timestamp": "2025-10-26T10:15:58.948173Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://banking-secure.cf",
+    "region": "EU",
+    "timestamp": "2025-10-30T06:39:27.804360Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "ASIA",
+    "timestamp": "2025-10-28T12:50:45.554069Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://google.com",
+    "region": "US",
+    "timestamp": "2025-10-26T11:58:56.579944Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://banking-secure.ga",
+    "region": "EU",
+    "timestamp": "2025-11-01T17:27:22.772574Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://google.com",
+    "region": "US",
+    "timestamp": "2025-10-29T22:21:15.815526Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "http://microsoft-account.cf",
+    "region": "ASIA",
+    "timestamp": "2025-11-01T17:18:39.824279Z",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://microsoft.com",
+    "region": "US",
+    "timestamp": "2025-10-30T04:20:07.461410Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  },
+  {
+    "url": "https://amazon.com",
+    "region": "ASIA",
+    "timestamp": "2025-10-30T05:15:20.119569Z",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0.0.0",
+    "reported_by": "data-generator-ml",
+    "metadata": {
+      "auto_detected": true,
+      "ml_enabled": true
+    }
+  }
+]
