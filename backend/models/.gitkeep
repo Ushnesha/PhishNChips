@@ -1,0 +1,3 @@
+# This directory stores trained ML models
+# Add your trained model as: phishing_nn_model.h5
+

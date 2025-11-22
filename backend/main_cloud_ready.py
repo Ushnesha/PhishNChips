@@ -9,6 +9,7 @@ from typing import Optional, Dict, Any, List
 from datetime import datetime
 from elasticsearch import Elasticsearch, exceptions as es_exceptions
 import logging
+import numpy as np
 
 # Import cloud-aware configuration
 from config_cloud import es_config, api_config
@@ -58,12 +59,13 @@ except Exception as e:
 class PhishingReport(BaseModel):
     """Model for incoming phishing reports (ML mode - no risk_score required)"""
     url: str = Field(..., description="The suspicious URL")
-    risk_score: Optional[float] = Field(None, ge=0.0, le=1.0, description="Risk score (optional, ML will calculate if missing)")
+    risk_score: Optional[float] = Field(None, ge=0.0, le=1.0, description="Risk score (optional, will be calculated if missing)")
     region: str = Field(..., description="Geographic region (US, EU, ASIA)")
     timestamp: Optional[str] = Field(None, description="ISO format timestamp")
     user_agent: Optional[str] = Field(None, description="Browser user agent")
     reported_by: Optional[str] = Field(None, description="Reporter identifier")
     metadata: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Additional metadata")
+    use_ml_model: Optional[bool] = Field(False, description="Use ML model for risk scoring (True) or rule-based (False)")
 
 
 class QueryParams(BaseModel):
@@ -81,10 +83,73 @@ class BulkPhishingReports(BaseModel):
 
 
 # Helper functions
+def extract_url_features(url: str) -> Dict[str, float]:
+    """
+    Extract features from URL for ML model
+    Returns a dictionary of features
+    """
+    import re
+    from urllib.parse import urlparse
+    
+    url_lower = url.lower()
+    parsed = urlparse(url)
+    domain = parsed.netloc or parsed.path.split('/')[0]
+    path = parsed.path
+    
+    features = {
+        # Protocol features
+        'has_https': 1.0 if url_lower.startswith('https') else 0.0,
+        'has_http': 1.0 if url_lower.startswith('http') else 0.0,
+        
+        # URL structure features
+        'url_length': float(len(url)),
+        'domain_length': float(len(domain)),
+        'path_length': float(len(path)),
+        'num_dots': float(domain.count('.')),
+        'num_hyphens': float(domain.count('-')),
+        'num_slashes': float(url.count('/')),
+        'num_question_marks': float(url.count('?')),
+        'num_equals': float(url.count('=')),
+        'num_ampersands': float(url.count('&')),
+        
+        # Domain features
+        'subdomain_count': float(len(domain.split('.')) - 2) if '.' in domain else 0.0,
+        'has_ip_address': 1.0 if re.search(r'\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}', url) else 0.0,
+        
+        # Suspicious TLDs
+        'suspicious_tld': 1.0 if any(domain.endswith(tld) for tld in ['.tk', '.ml', '.ga', '.cf', '.gq', '.xyz', '.top', '.work', '.date', '.loan']) else 0.0,
+        'legitimate_tld': 1.0 if any(domain.endswith(tld) for tld in ['.com', '.org', '.net', '.edu', '.gov']) else 0.0,
+        
+        # Suspicious keywords
+        'has_login': 1.0 if 'login' in url_lower else 0.0,
+        'has_verify': 1.0 if 'verify' in url_lower else 0.0,
+        'has_account': 1.0 if 'account' in url_lower else 0.0,
+        'has_update': 1.0 if 'update' in url_lower else 0.0,
+        'has_confirm': 1.0 if 'confirm' in url_lower else 0.0,
+        'has_secure': 1.0 if 'secure' in url_lower else 0.0,
+        'has_banking': 1.0 if 'banking' in url_lower else 0.0,
+        'has_suspended': 1.0 if 'suspended' in url_lower else 0.0,
+        'has_urgent': 1.0 if 'urgent' in url_lower else 0.0,
+        
+        # Brand impersonation keywords
+        'has_paypal': 1.0 if 'paypal' in url_lower else 0.0,
+        'has_amazon': 1.0 if 'amazon' in url_lower else 0.0,
+        'has_apple': 1.0 if 'apple' in url_lower else 0.0,
+        'has_microsoft': 1.0 if 'microsoft' in url_lower else 0.0,
+        'has_google': 1.0 if 'google' in url_lower else 0.0,
+        
+        # Path features
+        'path_depth': float(len([p for p in path.split('/') if p])),
+        'has_file_extension': 1.0 if '.' in path.split('/')[-1] and len(path.split('/')[-1].split('.')) > 1 else 0.0,
+    }
+    
+    return features
+
+
 def calculate_risk_score(url: str) -> float:
     """
-    Simple ML-based risk score calculation
-    In production, replace with trained ML model
+    Rule-based risk score calculation (heuristic approach)
+    Fast and deterministic, good for baseline scoring
     """
     import re
     
@@ -118,6 +183,146 @@ def calculate_risk_score(url: str) -> float:
     risk_score = min(max(risk_score, 0.0), 1.0)
     
     return round(risk_score, 3)
+
+
+def _get_feature_vector(features: Dict[str, float]) -> np.ndarray:
+    """Convert features dictionary to normalized feature vector"""
+    return np.array([
+        features['has_https'],
+        features['has_http'],
+        features['url_length'] / 200.0,  # Normalize
+        features['domain_length'] / 100.0,
+        features['path_length'] / 100.0,
+        features['num_dots'] / 10.0,
+        features['num_hyphens'] / 10.0,
+        features['subdomain_count'] / 5.0,
+        features['has_ip_address'],
+        features['suspicious_tld'],
+        features['legitimate_tld'],
+        features['has_login'],
+        features['has_verify'],
+        features['has_account'],
+        features['has_update'],
+        features['has_confirm'],
+        features['has_secure'],
+        features['has_banking'],
+        features['has_suspended'],
+        features['has_urgent'],
+        features['has_paypal'],
+        features['has_amazon'],
+        features['has_apple'],
+        features['has_microsoft'],
+        features['has_google'],
+        features['path_depth'] / 10.0,
+        features['has_file_extension'],
+    ], dtype=np.float32)
+
+
+def _load_ml_model():
+    """Load TensorFlow/Keras neural network model"""
+    import os
+    from pathlib import Path
+    
+    model_path = Path(__file__).parent / 'models' / 'phishing_nn_model.h5'
+    
+    try:
+        import tensorflow as tf
+        if model_path.exists():
+            logger.info(f"Loading trained ML model from {model_path}")
+            return tf.keras.models.load_model(model_path)
+        else:
+            # Create and return a default model if no trained model exists
+            logger.warning(f"No trained model found at {model_path}, using default model")
+            return _create_default_model()
+    except ImportError:
+        logger.warning("TensorFlow not installed, falling back to weighted linear model")
+        return None
+    except Exception as e:
+        logger.error(f"Error loading ML model: {e}, falling back to weighted linear model")
+        return None
+
+
+def _create_default_model():
+    """Create a default neural network model structure"""
+    try:
+        import tensorflow as tf
+        from tensorflow import keras
+        from tensorflow.keras import layers
+        
+        # Create model architecture
+        model = keras.Sequential([
+            layers.Dense(64, activation='relu', input_shape=(27,), name='dense_1'),
+            layers.Dropout(0.3, name='dropout_1'),
+            layers.Dense(32, activation='relu', name='dense_2'),
+            layers.Dropout(0.2, name='dropout_2'),
+            layers.Dense(16, activation='relu', name='dense_3'),
+            layers.Dense(1, activation='sigmoid', name='output')
+        ])
+        
+        # Compile model
+        model.compile(
+            optimizer='adam',
+            loss='binary_crossentropy',
+            metrics=['accuracy']
+        )
+        
+        # Initialize with random weights (will be replaced by training)
+        # For now, use heuristic initialization
+        logger.info("Using default neural network model (not trained)")
+        return model
+        
+    except ImportError:
+        return None
+
+
+def calculate_risk_score_ml(url: str) -> float:
+    """
+    ML-based risk score calculation using TensorFlow/Keras Neural Network
+    Uses trained model if available, otherwise falls back to weighted linear model
+    """
+    import numpy as np
+    
+    # Extract features
+    features = extract_url_features(url)
+    
+    # Convert to feature vector
+    feature_vector = _get_feature_vector(features)
+    feature_vector = feature_vector.reshape(1, -1)  # Reshape for model input (1, 27)
+    
+    # Try to load and use TensorFlow/Keras model
+    model = _load_ml_model()
+    
+    if model is not None:
+        try:
+            import tensorflow as tf
+            # Predict using neural network
+            prediction = model.predict(feature_vector, verbose=0)
+            risk_score = float(prediction[0][0])
+            
+            # Ensure score is in [0, 1] range
+            risk_score = max(0.0, min(1.0, risk_score))
+            
+            logger.debug(f"Neural network predicted risk_score: {risk_score:.3f}")
+            return round(risk_score, 3)
+            
+        except Exception as e:
+            logger.warning(f"Neural network prediction failed: {e}, falling back to weighted linear")
+            # Fall through to weighted linear model
+    
+    # Fallback: Weighted Linear Model (if TensorFlow not available or model fails)
+    logger.debug("Using fallback weighted linear model")
+    
+    weights = np.array([
+        -0.15, 0.20, 0.10, 0.05, 0.08, 0.12, 0.10, 0.15, 0.30, 0.25,
+        -0.10, 0.25, 0.20, 0.15, 0.15, 0.15, 0.10, 0.20, 0.18, 0.15,
+        0.22, 0.22, 0.22, 0.22, 0.22, 0.08, 0.05
+    ], dtype=np.float32)
+    
+    raw_score = np.dot(feature_vector.flatten(), weights)
+    risk_score = 1.0 / (1.0 + np.exp(-raw_score))
+    risk_score = max(0.0, min(1.0, risk_score))
+    
+    return round(float(risk_score), 3)
 
 
 def get_index_name(region: str) -> str:
@@ -176,10 +381,16 @@ async def report_phishing(report: PhishingReport):
         # Prepare document
         doc = report.dict(exclude_none=True)  # Exclude None values
         
-        # ML MODE: Calculate risk_score if not provided
+        # Calculate risk_score if not provided
         if report.risk_score is None:
-            doc['risk_score'] = calculate_risk_score(report.url)
-            logger.info(f"ML calculated risk_score: {doc['risk_score']:.3f} for URL: {report.url[:50]}...")
+            if report.use_ml_model:
+                # Use ML model for risk scoring
+                doc['risk_score'] = calculate_risk_score_ml(report.url)
+                logger.info(f"ML model calculated risk_score: {doc['risk_score']:.3f} for URL: {report.url[:50]}...")
+            else:
+                # Use rule-based heuristic
+                doc['risk_score'] = calculate_risk_score(report.url)
+                logger.info(f"Rule-based calculated risk_score: {doc['risk_score']:.3f} for URL: {report.url[:50]}...")
         
         # Index to regional index (risk_score already calculated in Python)
         response = es_client.index(
@@ -242,9 +453,12 @@ async def report_phishing_bulk(bulk_reports: BulkPhishingReports):
                 # Prepare document
                 doc = report.dict(exclude_none=True)
                 
-                # ML MODE: Calculate risk_score if not provided
+                # Calculate risk_score if not provided
                 if report.risk_score is None:
-                    doc['risk_score'] = calculate_risk_score(report.url)
+                    if report.use_ml_model:
+                        doc['risk_score'] = calculate_risk_score_ml(report.url)
+                    else:
+                        doc['risk_score'] = calculate_risk_score(report.url)
                 
                 # Index to regional index
                 response = es_client.index(

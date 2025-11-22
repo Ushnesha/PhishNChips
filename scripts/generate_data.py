@@ -108,12 +108,13 @@ def generate_moderate_url() -> tuple:
     return url, risk_score
 
 
-def generate_report(region: str = None, include_risk_score: bool = False) -> Dict:
+def generate_report(region: str = None, include_risk_score: bool = False, use_ml_model: bool = False) -> Dict:
     """Generate a single phishing report
     
     Args:
         region: Target region (US, EU, ASIA)
-        include_risk_score: If False (ML mode), client doesn't generate risk_score
+        include_risk_score: If False, API will calculate risk_score
+        use_ml_model: If True, API will use ML model; if False, uses rule-based
     """
     if region is None:
         region = random.choice(REGIONS)
@@ -153,9 +154,13 @@ def generate_report(region: str = None, include_risk_score: bool = False) -> Dic
         }
     }
     
-    # Only include risk_score if not using ML mode
+    # Only include risk_score if client is generating it (not ML mode)
     if include_risk_score:
         report['risk_score'] = risk_score
+    
+    # Set use_ml_model flag to tell API which scoring method to use
+    if not include_risk_score:  # Only set if API will calculate
+        report['use_ml_model'] = use_ml_model
     
     return report
 
@@ -186,17 +191,18 @@ def send_report(report: Dict, api_url: str) -> bool:
         return False
 
 
-def generate_batch(count: int, region: str = None, include_risk_score: bool = False) -> List[Dict]:
+def generate_batch(count: int, region: str = None, include_risk_score: bool = False, use_ml_model: bool = False) -> List[Dict]:
     """Generate a batch of reports
     
     Args:
         count: Number of reports to generate
         region: Target region
-        include_risk_score: If False, API will calculate risk_score using ML
+        include_risk_score: If False, API will calculate risk_score
+        use_ml_model: If True, API uses ML model; if False, uses rule-based
     """
     reports = []
     for _ in range(count):
-        report = generate_report(region, include_risk_score)
+        report = generate_report(region, include_risk_score, use_ml_model)
         reports.append(report)
     return reports
 
@@ -299,9 +305,16 @@ def main():
     
     args = parser.parse_args()
     
-    # Determine if using ML mode
-    include_risk_score = not args.ml_mode
-    mode_text = "ML mode (API will calculate risk_score)" if args.ml_mode else "Client mode (includes risk_score)"
+    # Determine scoring method
+    # When --ml-mode is used: API calculates using ML model
+    # When --ml-mode is NOT used: API calculates using rule-based
+    include_risk_score = False  # Always let API calculate (never send from client)
+    use_ml_model = args.ml_mode  # True if --ml-mode flag is set
+    
+    if args.ml_mode:
+        mode_text = "ML mode (API will calculate risk_score using ML model)"
+    else:
+        mode_text = "Rule-based mode (API will calculate risk_score using rule-based heuristic)"
     
     print(f"Generating {args.count} synthetic phishing reports... [{mode_text}]")
     
@@ -311,13 +324,13 @@ def main():
         reports = []
         for region in REGIONS:
             print(f"Generating {reports_per_region} reports for {region}...")
-            reports.extend(generate_batch(reports_per_region, region, include_risk_score))
+            reports.extend(generate_batch(reports_per_region, region, include_risk_score, use_ml_model))
         # Add remaining to random regions
         remaining = args.count - len(reports)
         if remaining > 0:
-            reports.extend(generate_batch(remaining, include_risk_score=include_risk_score))
+            reports.extend(generate_batch(remaining, include_risk_score=include_risk_score, use_ml_model=use_ml_model))
     else:
-        reports = generate_batch(args.count, args.region, include_risk_score)
+        reports = generate_batch(args.count, args.region, include_risk_score, use_ml_model)
     
     print(f"Generated {len(reports)} reports")
     
