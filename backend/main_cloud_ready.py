@@ -75,6 +75,11 @@ class QueryParams(BaseModel):
     end_date: Optional[str] = None
 
 
+class BulkPhishingReports(BaseModel):
+    """Model for bulk phishing report submission"""
+    reports: List[PhishingReport] = Field(..., min_items=1, max_items=1000, description="List of phishing reports (1-1000)")
+
+
 # Helper functions
 def calculate_risk_score(url: str) -> float:
     """
@@ -174,39 +179,20 @@ async def report_phishing(report: PhishingReport):
         # ML MODE: Calculate risk_score if not provided
         if report.risk_score is None:
             doc['risk_score'] = calculate_risk_score(report.url)
-            logger.info(f"ML calculated risk_score: {doc['risk_score']}")
+            logger.info(f"ML calculated risk_score: {doc['risk_score']:.3f} for URL: {report.url[:50]}...")
         
-        # Index to regional index
-        # Note: Pipeline 'ml_risk_scoring' is optional - only use if it exists
-        try:
-            response = es_client.index(
-                index=index_name,
-                document=doc,
-                pipeline='ml_risk_scoring',  # Try to use ML ingest pipeline
-                refresh='wait_for'
-            )
-        except es_exceptions.RequestError as e:
-            # Pipeline doesn't exist, index without pipeline
-            logger.warning(f"ML pipeline not found, indexing without pipeline: {e}")
-            response = es_client.index(
-                index=index_name,
-                document=doc,
-                refresh='wait_for'
-            )
+        # Index to regional index (risk_score already calculated in Python)
+        response = es_client.index(
+            index=index_name,
+            document=doc,
+            refresh='wait_for'
+        )
         
         # Also index to global index
-        try:
-            es_client.index(
-                index="phish-global",
-                document=doc,
-                pipeline='ml_risk_scoring'
-            )
-        except es_exceptions.RequestError:
-            # Pipeline doesn't exist, index without pipeline
-            es_client.index(
-                index="phish-global",
-                document=doc
-            )
+        es_client.index(
+            index="phish-global",
+            document=doc
+        )
         
         logger.info(f"Indexed report {response['_id']} to {index_name}")
         
@@ -227,6 +213,88 @@ async def report_phishing(report: PhishingReport):
     except Exception as e:
         logger.error(f"Error indexing report: {e}")
         raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+
+
+@app.post("/report/bulk", status_code=201)
+async def report_phishing_bulk(bulk_reports: BulkPhishingReports):
+    """Submit multiple phishing reports in bulk (much faster than individual requests)"""
+    try:
+        if len(bulk_reports.reports) == 0:
+            raise HTTPException(status_code=400, detail="No reports provided")
+        
+        if len(bulk_reports.reports) > 1000:
+            raise HTTPException(status_code=400, detail="Maximum 1000 reports per bulk request")
+        
+        success_count = 0
+        failed_count = 0
+        results = []
+        
+        # Process reports in bulk
+        for report in bulk_reports.reports:
+            try:
+                # Set timestamp if not provided
+                if not report.timestamp:
+                    report.timestamp = datetime.utcnow().isoformat() + 'Z'
+                
+                # Get regional index
+                index_name = get_index_name(report.region)
+                
+                # Prepare document
+                doc = report.dict(exclude_none=True)
+                
+                # ML MODE: Calculate risk_score if not provided
+                if report.risk_score is None:
+                    doc['risk_score'] = calculate_risk_score(report.url)
+                
+                # Index to regional index
+                response = es_client.index(
+                    index=index_name,
+                    document=doc,
+                    refresh=False  # Don't refresh for each doc in bulk
+                )
+                
+                # Also index to global index
+                es_client.index(
+                    index="phish-global",
+                    document=doc,
+                    refresh=False
+                )
+                
+                results.append({
+                    "status": "success",
+                    "report_id": response['_id'],
+                    "index": index_name,
+                    "region": report.region
+                })
+                success_count += 1
+                
+            except Exception as e:
+                logger.error(f"Error indexing report in bulk: {e}")
+                results.append({
+                    "status": "failed",
+                    "error": str(e),
+                    "url": report.url[:50] if report.url else "N/A"
+                })
+                failed_count += 1
+        
+        # Refresh indices once after bulk indexing
+        es_client.indices.refresh(index="phish-*")
+        
+        logger.info(f"Bulk indexed: {success_count} successful, {failed_count} failed")
+        
+        return {
+            "status": "completed",
+            "total": len(bulk_reports.reports),
+            "successful": success_count,
+            "failed": failed_count,
+            "results": results
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Bulk indexing error: {e}")
+        raise HTTPException(status_code=500, detail=f"Bulk indexing failed: {str(e)}")
 
 
 @app.get("/search")

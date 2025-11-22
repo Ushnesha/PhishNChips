@@ -208,26 +208,81 @@ def save_to_file(reports: List[Dict], filename: str):
     print(f"Saved {len(reports)} reports to {filename}")
 
 
-def send_batch(reports: List[Dict], api_url: str, delay: float = 0):
-    """Send a batch of reports to the API"""
+def send_batch_bulk(reports: List[Dict], api_url: str, batch_size: int = 500):
+    """Send reports in bulk batches (much faster than one-by-one)"""
+    total = len(reports)
     success_count = 0
     fail_count = 0
     
-    print(f"Sending {len(reports)} reports to {api_url}...")
+    print(f"Sending {total} reports to {api_url} in bulk batches (batch size: {batch_size})...")
     
-    for i, report in enumerate(reports, 1):
-        if send_report(report, api_url):
-            success_count += 1
-        else:
-            fail_count += 1
+    # Split into batches
+    for batch_start in range(0, total, batch_size):
+        batch_end = min(batch_start + batch_size, total)
+        batch = reports[batch_start:batch_end]
         
-        if i % 100 == 0:
-            print(f"Progress: {i}/{len(reports)} ({success_count} success, {fail_count} failed)")
-        
-        if delay > 0:
-            time.sleep(delay)
+        try:
+            response = requests.post(
+                f"{api_url}/report/bulk",
+                json={"reports": batch},
+                timeout=60
+            )
+            
+            if response.status_code == 201:
+                result = response.json()
+                batch_success = result.get('successful', 0)
+                batch_failed = result.get('failed', 0)
+                success_count += batch_success
+                fail_count += batch_failed
+                
+                print(f"Progress: {batch_end}/{total} ({success_count} success, {fail_count} failed)")
+            else:
+                # Fallback to individual requests for this batch
+                print(f"  Bulk request failed ({response.status_code}), falling back to individual requests...")
+                for report in batch:
+                    if send_report(report, api_url):
+                        success_count += 1
+                    else:
+                        fail_count += 1
+                        
+        except Exception as e:
+            print(f"  Bulk batch error: {e}, falling back to individual requests...")
+            for report in batch:
+                if send_report(report, api_url):
+                    success_count += 1
+                else:
+                    fail_count += 1
     
     print(f"\nCompleted: {success_count} successful, {fail_count} failed")
+    return success_count, fail_count
+
+
+def send_batch(reports: List[Dict], api_url: str, delay: float = 0, use_bulk: bool = True):
+    """Send a batch of reports to the API (uses bulk endpoint if available)"""
+    if use_bulk and len(reports) > 10:
+        # Use bulk endpoint for efficiency
+        return send_batch_bulk(reports, api_url, batch_size=500)
+    else:
+        # Fallback to one-by-one for small batches
+        success_count = 0
+        fail_count = 0
+        
+        print(f"Sending {len(reports)} reports to {api_url}...")
+        
+        for i, report in enumerate(reports, 1):
+            if send_report(report, api_url):
+                success_count += 1
+            else:
+                fail_count += 1
+            
+            if i % 100 == 0:
+                print(f"Progress: {i}/{len(reports)} ({success_count} success, {fail_count} failed)")
+            
+            if delay > 0:
+                time.sleep(delay)
+        
+        print(f"\nCompleted: {success_count} successful, {fail_count} failed")
+        return success_count, fail_count
 
 
 def main():
@@ -240,6 +295,7 @@ def main():
     parser.add_argument('--delay', type=float, default=0, help='Delay between requests (seconds)')
     parser.add_argument('--balanced', action='store_true', help='Generate balanced data across regions')
     parser.add_argument('--ml-mode', action='store_true', help='ML mode: Let API calculate risk_score (recommended)')
+    parser.add_argument('--no-bulk', action='store_true', help='Disable bulk sending (use one-by-one)')
     
     args = parser.parse_args()
     
@@ -290,7 +346,7 @@ def main():
     
     # Send to API if requested
     if args.send:
-        send_batch(reports, args.api_url, args.delay)
+        send_batch(reports, args.api_url, args.delay, use_bulk=not args.no_bulk)
 
 
 if __name__ == '__main__':
