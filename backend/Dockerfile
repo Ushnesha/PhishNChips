@@ -20,5 +20,7 @@ COPY . .
 EXPOSE 8000
 
 # Run the application
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Default to main_cloud_ready (supports both local and cloud)
+# Can be overridden in docker-compose.yml
+CMD ["uvicorn", "main_cloud_ready:app", "--host", "0.0.0.0", "--port", "8000"]
 

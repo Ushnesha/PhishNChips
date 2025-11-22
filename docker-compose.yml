@@ -119,20 +119,34 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: phish-api
+    env_file:
+      - .env  # Load .env file for configuration
     environment:
+      - DEPLOYMENT_TYPE=${DEPLOYMENT_TYPE:-local}  # Default to local if not set
       - ELASTICSEARCH_HOSTS=http://elasticsearch-us:9200,http://elasticsearch-eu:9200,http://elasticsearch-asia:9200
       - API_PORT=8000
+      - API_HOST=0.0.0.0
+      - API_RELOAD=true
     ports:
       - 8000:8000
     networks:
       - phish-network
     depends_on:
-      - elasticsearch-us
-      - elasticsearch-eu
-      - elasticsearch-asia
+      elasticsearch-us:
+        condition: service_healthy  # Wait for health check
+      elasticsearch-eu:
+        condition: service_healthy
+      elasticsearch-asia:
+        condition: service_healthy
     volumes:
       - ./backend:/app
-    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    command: uvicorn main_cloud_ready:app --host 0.0.0.0 --port 8000 --reload
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
 volumes:
   es-us-data:
