@@ -186,13 +186,71 @@ def generate_synthetic_training_data(output_file: str, num_samples: int = 10000)
     logger.info(f"Generated {len(data)} synthetic training samples to {output_file}")
 
 
+def load_data_from_elasticsearch(size: int = 10000) -> tuple:
+    """
+    Load training data from Elasticsearch indices
+    Uses existing phishing reports with risk_score as label
+    """
+    try:
+        from config_cloud import es_config
+        from elasticsearch import Elasticsearch
+        
+        # Get Elasticsearch client
+        es_client = Elasticsearch(**es_config.get_client_args())
+        
+        # Search across all regional indices
+        indices = ['phish-us', 'phish-eu', 'phish-asia', 'phish-global']
+        
+        X = []
+        y = []
+        
+        for index in indices:
+            try:
+                # Search for documents with risk_score
+                # Elasticsearch 8.x uses query parameter directly
+                response = es_client.search(
+                    index=index,
+                    size=size // len(indices),
+                    query={"exists": {"field": "risk_score"}},
+                    _source=["url", "risk_score"]
+                )
+                
+                for hit in response['hits']['hits']:
+                    doc = hit['_source']
+                    url = doc.get('url')
+                    risk_score = doc.get('risk_score', 0.0)
+                    
+                    if url:
+                        # Convert risk_score to binary label
+                        label = 1 if risk_score >= 0.7 else 0
+                        
+                        # Extract features
+                        features = extract_url_features(url)
+                        feature_vector = _get_feature_vector(features)
+                        
+                        X.append(feature_vector)
+                        y.append(label)
+                        
+            except Exception as e:
+                logger.warning(f"Could not load data from {index}: {e}")
+                continue
+        
+        logger.info(f"Loaded {len(X)} samples from Elasticsearch")
+        return np.array(X), np.array(y)
+        
+    except Exception as e:
+        logger.error(f"Error loading data from Elasticsearch: {e}")
+        return None, None
+
+
 def main():
     import argparse
     
     parser = argparse.ArgumentParser(description='Train TensorFlow/Keras model for phishing detection')
     parser.add_argument('--data', type=str, help='Training data JSON file')
     parser.add_argument('--generate-data', action='store_true', help='Generate synthetic training data')
-    parser.add_argument('--samples', type=int, default=10000, help='Number of synthetic samples to generate')
+    parser.add_argument('--from-es', action='store_true', help='Load training data from Elasticsearch')
+    parser.add_argument('--samples', type=int, default=10000, help='Number of synthetic samples to generate or load from ES')
     parser.add_argument('--epochs', type=int, default=50, help='Number of training epochs')
     parser.add_argument('--batch-size', type=int, default=32, help='Batch size for training')
     
@@ -202,19 +260,34 @@ def main():
     models_dir = Path(__file__).parent / 'models'
     models_dir.mkdir(exist_ok=True)
     
-    # Generate synthetic data if requested
-    if args.generate_data:
+    # Determine data source
+    if args.from_es:
+        # Load from Elasticsearch
+        logger.info("Loading training data from Elasticsearch...")
+        X, y = load_data_from_elasticsearch(size=args.samples)
+        
+        if X is None or len(X) == 0:
+            logger.error("Failed to load data from Elasticsearch. Falling back to synthetic data.")
+            data_file = 'training_data.json'
+            generate_synthetic_training_data(data_file, args.samples)
+            X, y = load_training_data(data_file)
+        else:
+            logger.info(f"Successfully loaded {len(X)} samples from Elasticsearch")
+    
+    elif args.generate_data:
+        # Generate synthetic data
         data_file = 'training_data.json'
         generate_synthetic_training_data(data_file, args.samples)
-        args.data = data_file
+        X, y = load_training_data(data_file)
     
-    if not args.data:
-        logger.error("Please provide training data file with --data or use --generate-data")
+    elif args.data:
+        # Load from JSON file
+        logger.info(f"Loading training data from {args.data}")
+        X, y = load_training_data(args.data)
+    
+    else:
+        logger.error("Please provide one of: --data <file>, --generate-data, or --from-es")
         return
-    
-    # Load training data
-    logger.info(f"Loading training data from {args.data}")
-    X, y = load_training_data(args.data)
     
     logger.info(f"Loaded {len(X)} samples")
     logger.info(f"Phishing samples: {np.sum(y)}, Legitimate samples: {len(y) - np.sum(y)}")

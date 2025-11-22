@@ -333,6 +333,80 @@ def get_index_name(region: str) -> str:
     raise ValueError(f"Invalid region: {region}")
 
 
+def check_url_exists(url: str) -> Optional[Dict]:
+    """
+    Check if URL already exists in Elasticsearch
+    Returns existing document if found, None otherwise
+    """
+    try:
+        # Search in global index first (faster) - Elasticsearch 8.x format
+        try:
+            response = es_client.search(
+                index="phish-global",
+                query={
+                    "term": {
+                        "url.keyword": url  # Exact match on URL (requires url.keyword field)
+                    }
+                },
+                size=1,
+                _source=["url", "risk_score", "region", "timestamp"]
+            )
+            
+            hits = response['hits']['hits']
+            if hits:
+                existing_doc = hits[0]['_source']
+                logger.info(f"URL already exists in ES: {url[:50]}... (risk_score: {existing_doc.get('risk_score')})")
+                return existing_doc
+        except Exception as e:
+            # Fallback: try with text field if keyword doesn't exist
+            logger.debug(f"Keyword search failed, trying text search: {e}")
+            try:
+                response = es_client.search(
+                    index="phish-global",
+                    query={
+                        "match": {
+                            "url": url  # Text match fallback
+                        }
+                    },
+                    size=1,
+                    _source=["url", "risk_score", "region", "timestamp"]
+                )
+                hits = response['hits']['hits']
+                if hits and hits[0]['_source'].get('url') == url:  # Verify exact match
+                    existing_doc = hits[0]['_source']
+                    logger.info(f"URL already exists in ES (text match): {url[:50]}... (risk_score: {existing_doc.get('risk_score')})")
+                    return existing_doc
+            except Exception:
+                pass
+        
+        # If not found in global, search regional indices
+        for region in ['us', 'eu', 'asia']:
+            try:
+                response = es_client.search(
+                    index=f"phish-{region}",
+                    query={
+                        "term": {
+                            "url.keyword": url
+                        }
+                    },
+                    size=1,
+                    _source=["url", "risk_score", "region", "timestamp"]
+                )
+                hits = response['hits']['hits']
+                if hits:
+                    existing_doc = hits[0]['_source']
+                    logger.info(f"URL already exists in ES ({region}): {url[:50]}... (risk_score: {existing_doc.get('risk_score')})")
+                    return existing_doc
+            except Exception:
+                continue
+        
+        return None
+        
+    except Exception as e:
+        logger.warning(f"Error checking URL existence: {e}")
+        return None
+
+
 # API Endpoints
 @app.get("/")
 async def root():
@@ -369,8 +443,24 @@ async def health_check():
 
 @app.post("/report", status_code=201)
 async def report_phishing(report: PhishingReport):
-    """Submit a phishing report (ML mode: calculates risk_score if not provided)"""
+    """Submit a phishing report (checks ES first, calculates risk_score if not provided and URL is new)"""
     try:
+        # Check if URL already exists in Elasticsearch
+        existing_doc = check_url_exists(report.url)
+        
+        if existing_doc:
+            # URL already exists - use existing risk_score
+            logger.info(f"URL already exists in ES, using existing risk_score: {existing_doc.get('risk_score')}")
+            return {
+                "status": "success",
+                "message": "URL already exists in Elasticsearch",
+                "existing": True,
+                "risk_score": existing_doc.get('risk_score'),
+                "region": existing_doc.get('region'),
+                "timestamp": existing_doc.get('timestamp')
+            }
+        
+        # URL is new - proceed with indexing
         # Set timestamp if not provided
         if not report.timestamp:
             report.timestamp = datetime.utcnow().isoformat() + 'Z'
@@ -386,11 +476,11 @@ async def report_phishing(report: PhishingReport):
             if report.use_ml_model:
                 # Use ML model for risk scoring
                 doc['risk_score'] = calculate_risk_score_ml(report.url)
-                logger.info(f"ML model calculated risk_score: {doc['risk_score']:.3f} for URL: {report.url[:50]}...")
+                logger.info(f"ML model calculated risk_score: {doc['risk_score']:.3f} for new URL: {report.url[:50]}...")
             else:
                 # Use rule-based heuristic
                 doc['risk_score'] = calculate_risk_score(report.url)
-                logger.info(f"Rule-based calculated risk_score: {doc['risk_score']:.3f} for URL: {report.url[:50]}...")
+                logger.info(f"Rule-based calculated risk_score: {doc['risk_score']:.3f} for new URL: {report.url[:50]}...")
         
         # Index to regional index (risk_score already calculated in Python)
         response = es_client.index(
@@ -405,11 +495,12 @@ async def report_phishing(report: PhishingReport):
             document=doc
         )
         
-        logger.info(f"Indexed report {response['_id']} to {index_name}")
+        logger.info(f"Indexed new report {response['_id']} to {index_name}")
         
         return {
             "status": "success",
             "message": "Phishing report submitted successfully",
+            "existing": False,
             "report_id": response['_id'],
             "index": index_name,
             "region": report.region,
@@ -438,11 +529,32 @@ async def report_phishing_bulk(bulk_reports: BulkPhishingReports):
         
         success_count = 0
         failed_count = 0
+        existing_count = 0
+        new_count = 0
         results = []
         
         # Process reports in bulk
         for report in bulk_reports.reports:
             try:
+                # Check if URL already exists in Elasticsearch
+                existing_doc = check_url_exists(report.url)
+                
+                if existing_doc:
+                    # URL already exists - use existing risk_score
+                    existing_count += 1
+                    results.append({
+                        "status": "existing",
+                        "url": report.url[:50] + "..." if len(report.url) > 50 else report.url,
+                        "risk_score": existing_doc.get('risk_score'),
+                        "region": existing_doc.get('region'),
+                        "message": "URL already exists in ES"
+                    })
+                    success_count += 1
+                    continue
+                
+                # URL is new - proceed with indexing
+                new_count += 1
+                
                 # Set timestamp if not provided
                 if not report.timestamp:
                     report.timestamp = datetime.utcnow().isoformat() + 'Z'
@@ -477,32 +589,40 @@ async def report_phishing_bulk(bulk_reports: BulkPhishingReports):
                 results.append({
                     "status": "success",
                     "report_id": response['_id'],
+                    "url": report.url[:50] + "..." if len(report.url) > 50 else report.url,
                     "index": index_name,
-                    "region": report.region
+                    "region": report.region,
+                    "risk_score": doc.get('risk_score'),
+                    "message": "New URL indexed"
                 })
                 success_count += 1
                 
             except Exception as e:
                 logger.error(f"Error indexing report in bulk: {e}")
+                failed_count += 1
                 results.append({
                     "status": "failed",
-                    "error": str(e),
-                    "url": report.url[:50] if report.url else "N/A"
+                    "url": report.url[:50] + "..." if len(report.url) > 50 else report.url,
+                    "error": str(e)
                 })
-                failed_count += 1
         
-        # Refresh indices once after bulk indexing
-        es_client.indices.refresh(index="phish-*")
-        
-        logger.info(f"Bulk indexed: {success_count} successful, {failed_count} failed")
+        logger.info(f"Bulk processing: {new_count} new URLs indexed, {existing_count} existing URLs found")
         
         return {
             "status": "completed",
             "total": len(bulk_reports.reports),
             "successful": success_count,
             "failed": failed_count,
+            "new_urls": new_count,
+            "existing_urls": existing_count,
             "results": results
         }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Bulk indexing error: {e}")
+        raise HTTPException(status_code=500, detail=f"Bulk indexing failed: {str(e)}")
         
     except HTTPException:
         raise
