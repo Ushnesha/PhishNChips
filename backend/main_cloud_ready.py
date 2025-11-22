@@ -56,9 +56,9 @@ except Exception as e:
 
 # Pydantic models
 class PhishingReport(BaseModel):
-    """Model for incoming phishing reports"""
+    """Model for incoming phishing reports (ML mode - no risk_score required)"""
     url: str = Field(..., description="The suspicious URL")
-    risk_score: float = Field(..., ge=0.0, le=1.0, description="Risk score between 0 and 1")
+    risk_score: Optional[float] = Field(None, ge=0.0, le=1.0, description="Risk score (optional, ML will calculate if missing)")
     region: str = Field(..., description="Geographic region (US, EU, ASIA)")
     timestamp: Optional[str] = Field(None, description="ISO format timestamp")
     user_agent: Optional[str] = Field(None, description="Browser user agent")
@@ -76,6 +76,45 @@ class QueryParams(BaseModel):
 
 
 # Helper functions
+def calculate_risk_score(url: str) -> float:
+    """
+    Simple ML-based risk score calculation
+    In production, replace with trained ML model
+    """
+    import re
+    
+    url_lower = url.lower()
+    risk_score = 0.1  # Base score
+    
+    # Feature 1: HTTPS check
+    if not url_lower.startswith('https'):
+        risk_score += 0.2
+    
+    # Feature 2: Suspicious keywords
+    suspicious_keywords = ['login', 'verify', 'account', 'update', 'confirm', 'secure', 'banking']
+    if any(keyword in url_lower for keyword in suspicious_keywords):
+        risk_score += 0.3
+    
+    # Feature 3: Suspicious TLDs
+    suspicious_tlds = ['.tk', '.ml', '.ga', '.cf', '.gq', '.xyz', '.top']
+    if any(url_lower.endswith(tld) for tld in suspicious_tlds):
+        risk_score += 0.25
+    
+    # Feature 4: IP address in URL
+    if re.search(r'\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}', url):
+        risk_score += 0.3
+    
+    # Feature 5: Excessive subdomains
+    domain_parts = url.split('://')[1].split('/')[0].split('.')
+    if len(domain_parts) > 3:
+        risk_score += 0.15
+    
+    # Normalize to 0.0-1.0
+    risk_score = min(max(risk_score, 0.0), 1.0)
+    
+    return round(risk_score, 3)
+
+
 def get_index_name(region: str) -> str:
     """Get index name for a given region"""
     region_lower = region.lower()
@@ -120,7 +159,7 @@ async def health_check():
 
 @app.post("/report", status_code=201)
 async def report_phishing(report: PhishingReport):
-    """Submit a phishing report"""
+    """Submit a phishing report (ML mode: calculates risk_score if not provided)"""
     try:
         # Set timestamp if not provided
         if not report.timestamp:
@@ -130,20 +169,44 @@ async def report_phishing(report: PhishingReport):
         index_name = get_index_name(report.region)
         
         # Prepare document
-        doc = report.dict()
+        doc = report.dict(exclude_none=True)  # Exclude None values
+        
+        # ML MODE: Calculate risk_score if not provided
+        if report.risk_score is None:
+            doc['risk_score'] = calculate_risk_score(report.url)
+            logger.info(f"ML calculated risk_score: {doc['risk_score']}")
         
         # Index to regional index
-        response = es_client.index(
-            index=index_name,
-            document=doc,
-            refresh='wait_for'
-        )
+        # Note: Pipeline 'ml_risk_scoring' is optional - only use if it exists
+        try:
+            response = es_client.index(
+                index=index_name,
+                document=doc,
+                pipeline='ml_risk_scoring',  # Try to use ML ingest pipeline
+                refresh='wait_for'
+            )
+        except es_exceptions.RequestError as e:
+            # Pipeline doesn't exist, index without pipeline
+            logger.warning(f"ML pipeline not found, indexing without pipeline: {e}")
+            response = es_client.index(
+                index=index_name,
+                document=doc,
+                refresh='wait_for'
+            )
         
         # Also index to global index
-        es_client.index(
-            index="phish-global",
-            document=doc
-        )
+        try:
+            es_client.index(
+                index="phish-global",
+                document=doc,
+                pipeline='ml_risk_scoring'
+            )
+        except es_exceptions.RequestError:
+            # Pipeline doesn't exist, index without pipeline
+            es_client.index(
+                index="phish-global",
+                document=doc
+            )
         
         logger.info(f"Indexed report {response['_id']} to {index_name}")
         
@@ -152,7 +215,8 @@ async def report_phishing(report: PhishingReport):
             "message": "Phishing report submitted successfully",
             "report_id": response['_id'],
             "index": index_name,
-            "region": report.region
+            "region": report.region,
+            "risk_score": doc.get('risk_score')  # Return calculated score
         }
         
     except ValueError as e:

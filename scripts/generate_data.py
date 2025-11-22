@@ -108,8 +108,13 @@ def generate_moderate_url() -> tuple:
     return url, risk_score
 
 
-def generate_report(region: str = None) -> Dict:
-    """Generate a single phishing report"""
+def generate_report(region: str = None, include_risk_score: bool = False) -> Dict:
+    """Generate a single phishing report
+    
+    Args:
+        region: Target region (US, EU, ASIA)
+        include_risk_score: If False (ML mode), client doesn't generate risk_score
+    """
     if region is None:
         region = random.choice(REGIONS)
     
@@ -133,7 +138,6 @@ def generate_report(region: str = None) -> Dict:
     
     report = {
         'url': url,
-        'risk_score': risk_score,
         'region': region,
         'timestamp': timestamp.isoformat() + 'Z',
         'user_agent': random.choice([
@@ -149,6 +153,10 @@ def generate_report(region: str = None) -> Dict:
         }
     }
     
+    # Only include risk_score if not using ML mode
+    if include_risk_score:
+        report['risk_score'] = risk_score
+    
     return report
 
 
@@ -160,17 +168,35 @@ def send_report(report: Dict, api_url: str) -> bool:
             json=report,
             timeout=10
         )
-        return response.status_code == 201
+        if response.status_code == 201:
+            return True
+        else:
+            # Print error details for debugging
+            try:
+                error_detail = response.json()
+                print(f"  API Error ({response.status_code}): {error_detail}")
+            except:
+                print(f"  API Error ({response.status_code}): {response.text[:200]}")
+            return False
+    except requests.exceptions.ConnectionError as e:
+        print(f"  Connection Error: Cannot connect to {api_url}. Is the API running?")
+        return False
     except Exception as e:
-        print(f"Error sending report: {e}")
+        print(f"  Error sending report: {e}")
         return False
 
 
-def generate_batch(count: int, region: str = None) -> List[Dict]:
-    """Generate a batch of reports"""
+def generate_batch(count: int, region: str = None, include_risk_score: bool = False) -> List[Dict]:
+    """Generate a batch of reports
+    
+    Args:
+        count: Number of reports to generate
+        region: Target region
+        include_risk_score: If False, API will calculate risk_score using ML
+    """
     reports = []
     for _ in range(count):
-        report = generate_report(region)
+        report = generate_report(region, include_risk_score)
         reports.append(report)
     return reports
 
@@ -213,10 +239,15 @@ def main():
     parser.add_argument('--api-url', type=str, default='http://localhost:8000', help='API endpoint')
     parser.add_argument('--delay', type=float, default=0, help='Delay between requests (seconds)')
     parser.add_argument('--balanced', action='store_true', help='Generate balanced data across regions')
+    parser.add_argument('--ml-mode', action='store_true', help='ML mode: Let API calculate risk_score (recommended)')
     
     args = parser.parse_args()
     
-    print(f"Generating {args.count} synthetic phishing reports...")
+    # Determine if using ML mode
+    include_risk_score = not args.ml_mode
+    mode_text = "ML mode (API will calculate risk_score)" if args.ml_mode else "Client mode (includes risk_score)"
+    
+    print(f"Generating {args.count} synthetic phishing reports... [{mode_text}]")
     
     if args.balanced:
         # Generate equal amounts for each region
@@ -224,25 +255,28 @@ def main():
         reports = []
         for region in REGIONS:
             print(f"Generating {reports_per_region} reports for {region}...")
-            reports.extend(generate_batch(reports_per_region, region))
+            reports.extend(generate_batch(reports_per_region, region, include_risk_score))
         # Add remaining to random regions
         remaining = args.count - len(reports)
         if remaining > 0:
-            reports.extend(generate_batch(remaining))
+            reports.extend(generate_batch(remaining, include_risk_score=include_risk_score))
     else:
-        reports = generate_batch(args.count, args.region)
+        reports = generate_batch(args.count, args.region, include_risk_score)
     
     print(f"Generated {len(reports)} reports")
     
-    # Calculate statistics
-    high_risk = sum(1 for r in reports if r['risk_score'] >= 0.7)
-    medium_risk = sum(1 for r in reports if 0.4 <= r['risk_score'] < 0.7)
-    low_risk = sum(1 for r in reports if r['risk_score'] < 0.4)
-    
-    print(f"\nRisk Distribution:")
-    print(f"  High Risk (≥0.7):   {high_risk} ({high_risk/len(reports)*100:.1f}%)")
-    print(f"  Medium Risk (0.4-0.7): {medium_risk} ({medium_risk/len(reports)*100:.1f}%)")
-    print(f"  Low Risk (<0.4):    {low_risk} ({low_risk/len(reports)*100:.1f}%)")
+    # Calculate statistics (only if risk_score is present)
+    if include_risk_score:
+        high_risk = sum(1 for r in reports if r['risk_score'] >= 0.7)
+        medium_risk = sum(1 for r in reports if 0.4 <= r['risk_score'] < 0.7)
+        low_risk = sum(1 for r in reports if r['risk_score'] < 0.4)
+        
+        print(f"\nRisk Distribution:")
+        print(f"  High Risk (≥0.7):   {high_risk} ({high_risk/len(reports)*100:.1f}%)")
+        print(f"  Medium Risk (0.4-0.7): {medium_risk} ({medium_risk/len(reports)*100:.1f}%)")
+        print(f"  Low Risk (<0.4):    {low_risk} ({low_risk/len(reports)*100:.1f}%)")
+    else:
+        print(f"\n⚠ ML Mode: Risk scores will be calculated by the API")
     
     # Region distribution
     print(f"\nRegion Distribution:")

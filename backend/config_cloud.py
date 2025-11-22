@@ -4,7 +4,9 @@ Supports both local Docker and cloud Elasticsearch deployments
 """
 import os
 from typing import List, Optional
+from dotenv import load_dotenv
 
+load_dotenv()
 
 class ElasticsearchConfig:
     """Elasticsearch connection configuration"""
