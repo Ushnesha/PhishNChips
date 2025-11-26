@@ -18,7 +18,7 @@ try:
     from config_cloud import es_config
     ES_AVAILABLE = True
 except ImportError as e:
-    print(f"❌ Error importing Elasticsearch: {e}")
+    print(f"Error importing Elasticsearch: {e}")
     print("Install: pip install elasticsearch")
     ES_AVAILABLE = False
     sys.exit(1)
@@ -26,30 +26,30 @@ except ImportError as e:
 
 def load_json_data(file_path: str) -> List[Dict]:
     """Load JSON data from file"""
-    print(f"📂 Loading data from {file_path}...")
+    print(f"Loading data from {file_path}...")
     
     if not Path(file_path).exists():
-        print(f"❌ Error: File {file_path} not found")
+        print(f"Error: File {file_path} not found")
         sys.exit(1)
     
     with open(file_path, 'r') as f:
         data = json.load(f)
     
     if not isinstance(data, list):
-        print(f"❌ Error: JSON file must contain an array of documents")
+        print(f"Error: JSON file must contain an array of documents")
         sys.exit(1)
     
-    print(f"✅ Loaded {len(data):,} documents")
+    print(f"Loaded {len(data):,} documents")
     return data
 
 
 def ingest_to_elasticsearch(reports: List[Dict], batch_size: int = 10000):
     """Ingest reports directly to Elasticsearch"""
     if not ES_AVAILABLE:
-        print("❌ Elasticsearch not available")
+        print("Elasticsearch not available")
         return 0, len(reports)
     
-    print(f"🔌 Connecting to Elasticsearch...")
+    print(f"Connecting to Elasticsearch...")
     print(f"   Type: {'Cloud' if es_config.is_cloud() else 'Local'}")
     
     try:
@@ -57,17 +57,17 @@ def ingest_to_elasticsearch(reports: List[Dict], batch_size: int = 10000):
         
         # Test connection
         if not es_client.ping():
-            print("❌ Error: Cannot connect to Elasticsearch")
+            print("Error: Cannot connect to Elasticsearch")
             return 0, len(reports)
         
-        print("✅ Connected to Elasticsearch")
+        print("Connected to Elasticsearch")
         
         success_count = 0
         fail_count = 0
         total_batches = (len(reports) + batch_size - 1) // batch_size
         start_time = time.time()
         
-        print(f"📤 Ingesting {len(reports):,} documents in batches of {batch_size:,}...")
+        print(f"Ingesting {len(reports):,} documents in batches of {batch_size:,}...")
         print("=" * 70)
         
         for i in range(0, len(reports), batch_size):
@@ -109,12 +109,12 @@ def ingest_to_elasticsearch(reports: List[Dict], batch_size: int = 10000):
                 
             except Exception as e:
                 fail_count += len(batch) * 2  # *2 because we index to both regional and global
-                print(f"  ❌ Batch {batch_num} error: {str(e)[:100]}")
+                print(f"  Batch {batch_num} error: {str(e)[:100]}")
         
         elapsed = time.time() - start_time
         
         print("=" * 70)
-        print(f"✅ Ingestion complete!")
+        print(f"Ingestion complete!")
         print(f"   Total documents processed: {len(reports):,}")
         print(f"   Successfully indexed: {success_count:,}")
         print(f"   Failed: {fail_count:,}")
@@ -125,7 +125,7 @@ def ingest_to_elasticsearch(reports: List[Dict], batch_size: int = 10000):
         return success_count, fail_count
         
     except Exception as e:
-        print(f"❌ Error: {e}")
+        print(f"Error: {e}")
         import traceback
         traceback.print_exc()
         return 0, len(reports)
@@ -151,10 +151,10 @@ def main():
     success, failed = ingest_to_elasticsearch(reports, args.batch_size)
     
     if failed > 0:
-        print(f"⚠️  Warning: {failed:,} documents failed to index")
+        print(f"Warning: {failed:,} documents failed to index")
         sys.exit(1)
     else:
-        print("✅ All documents indexed successfully!")
+        print("All documents indexed successfully!")
         sys.exit(0)
 
 

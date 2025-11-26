@@ -67,7 +67,7 @@ def wait_for_elasticsearch(es_client: Elasticsearch, timeout: int = 60):
             if es_client.ping():
                 health = es_client.cluster.health()
                 info = es_client.info()
-                print(f"✓ Elasticsearch is ready!")
+                print(f"Elasticsearch is ready!")
                 print(f"  Version: {info['version']['number']}")
                 print(f"  Cluster: {health['cluster_name']}")
                 print(f"  Status: {health['status']}")
@@ -78,7 +78,7 @@ def wait_for_elasticsearch(es_client: Elasticsearch, timeout: int = 60):
         time.sleep(2)
         print(".", end="", flush=True)
     
-    print("\n✗ Timeout waiting for Elasticsearch")
+    print("\nTimeout waiting for Elasticsearch")
     return False
 
 
@@ -105,14 +105,14 @@ def create_index_template(es_client: Elasticsearch, template_file: str):
             body=template
         )
         
-        print(f"✓ Index template '{template_name}' created successfully")
+        print(f"Index template '{template_name}' created successfully")
         return True
     except FileNotFoundError as e:
-        print(f"✗ Template file not found: {template_file}")
+        print(f"Template file not found: {template_file}")
         print(f"  Skipping template creation...")
         return False
     except Exception as e:
-        print(f"✗ Error creating template: {e}")
+        print(f"Error creating template: {e}")
         return False
 
 
@@ -147,9 +147,9 @@ def setup_indices(es_client: Elasticsearch):
                     }
                 }
             )
-            print(f"✓ Index '{index}' created successfully")
+            print(f"Index '{index}' created successfully")
         except Exception as e:
-            print(f"✗ Error creating index '{index}': {e}")
+            print(f"Error creating index '{index}': {e}")
 
 
 def verify_cluster_setup(es_client: Elasticsearch):
@@ -220,7 +220,7 @@ def main():
         # Wait for Elasticsearch to be ready
         if not args.skip_wait:
             if not wait_for_elasticsearch(es_client):
-                print("\n✗ Failed to connect to Elasticsearch.")
+                print("\nFailed to connect to Elasticsearch.")
                 print("   Please check your configuration:")
                 print("   - For local: Ensure Docker containers are running")
                 print("   - For cloud: Check your .env file has correct credentials")
@@ -236,12 +236,12 @@ def main():
         verify_cluster_setup(es_client)
         
         print("\n" + "="*70)
-        print("✓ Elasticsearch setup completed successfully!")
+        print("Elasticsearch setup completed successfully!")
         print("="*70 + "\n")
         
         return 0
     except Exception as e:
-        print(f"\n✗ Setup failed: {e}")
+        print(f"\nSetup failed: {e}")
         import traceback
         traceback.print_exc()
         return 1

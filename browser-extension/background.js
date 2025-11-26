@@ -153,6 +153,9 @@ async function reportThreat(url, riskScore, metadata = {}) {
       metadata: metadata
     };
 
+    console.log('Sending report to API:', `${API_ENDPOINT}/report`);
+    console.log('Report data:', report);
+
     const response = await fetch(`${API_ENDPOINT}/report`, {
       method: 'POST',
       headers: {
@@ -161,8 +164,12 @@ async function reportThreat(url, riskScore, metadata = {}) {
       body: JSON.stringify(report)
     });
 
+    console.log('API response status:', response.status);
+
     if (!response.ok) {
-      throw new Error(`API returned ${response.status}`);
+      const errorText = await response.text();
+      console.error('API error response:', errorText);
+      throw new Error(`API returned ${response.status}: ${errorText}`);
     }
 
     const result = await response.json();
@@ -177,10 +184,26 @@ async function reportThreat(url, riskScore, metadata = {}) {
     return result;
   } catch (error) {
     console.error('Error reporting threat:', error);
+    console.error('Error details:', {
+      message: error.message,
+      stack: error.stack,
+      url: url,
+      apiEndpoint: API_ENDPOINT
+    });
+    
     // Store locally if API is unavailable
-    const pendingReports = await chrome.storage.local.get('pendingReports') || { pendingReports: [] };
-    pendingReports.pendingReports.push({ url, riskScore, timestamp: Date.now() });
-    await chrome.storage.local.set({ pendingReports: pendingReports.pendingReports });
+    try {
+      const data = await chrome.storage.local.get('pendingReports');
+      const pendingReports = data.pendingReports || [];
+      pendingReports.push({ url, riskScore, timestamp: Date.now(), error: error.message });
+      await chrome.storage.local.set({ pendingReports });
+      console.log('Report stored locally for retry');
+    } catch (storageError) {
+      console.error('Error storing pending report:', storageError);
+    }
+    
+    // Re-throw error so caller knows it failed
+    throw error;
   }
 }
 
@@ -238,23 +261,53 @@ chrome.webNavigation.onCompleted.addListener(async (details) => {
 /**
  * Handle manual reports from popup
  */
+// Ensure service worker stays active
+chrome.runtime.onInstalled.addListener(() => {
+  console.log('PhishNChips service worker installed');
+});
+
+// Keep service worker alive
+chrome.runtime.onStartup.addListener(() => {
+  console.log('PhishNChips service worker started');
+});
+
+// Message listener - must be registered immediately
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.action === 'analyzeUrl') {
-    const { riskScore, features } = calculateRiskScore(message.url);
-    sendResponse({ riskScore, features });
-  } else if (message.action === 'reportUrl') {
-    reportThreat(message.url, message.riskScore, { manualReport: true })
-      .then(result => sendResponse({ success: true, result }))
-      .catch(error => sendResponse({ success: false, error: error.message }));
-    return true; // Keep channel open for async response
-  } else if (message.action === 'getStats') {
-    chrome.storage.local.get(['pendingReports']).then(data => {
-      sendResponse({
-        pendingReports: data.pendingReports ? data.pendingReports.length : 0
+  console.log('Message received:', message.action);
+  
+  try {
+    if (message.action === 'analyzeUrl') {
+      console.log('Analyzing URL:', message.url);
+      const { riskScore, features } = calculateRiskScore(message.url);
+      console.log('Risk score calculated:', riskScore);
+      const response = { riskScore, features };
+      sendResponse(response);
+      return true; // Indicate we will send a response
+    } else if (message.action === 'reportUrl') {
+      reportThreat(message.url, message.riskScore, { manualReport: true })
+        .then(result => sendResponse({ success: true, result }))
+        .catch(error => sendResponse({ success: false, error: error.message }));
+      return true; // Keep channel open for async response
+    } else if (message.action === 'getStats') {
+      chrome.storage.local.get(['pendingReports']).then(data => {
+        sendResponse({
+          pendingReports: data.pendingReports ? data.pendingReports.length : 0
+        });
       });
-    });
+      return true; // Keep channel open for async response
+    } else if (message.action === 'ping') {
+      // Keep-alive ping
+      sendResponse({ status: 'alive' });
+      return true;
+    }
+  } catch (error) {
+    console.error('Error handling message:', error);
+    sendResponse({ error: error.message });
     return true;
   }
+  
+  // If no action matched, return false to indicate no response
+  return false;
 });
 
 /**

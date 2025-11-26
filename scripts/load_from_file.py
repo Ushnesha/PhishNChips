@@ -17,17 +17,17 @@ def load_and_send(data_file: str, api_url: str, batch_size: int = 500, delay: fl
     print(f"Loading data from {data_file}...")
     
     if not Path(data_file).exists():
-        print(f"❌ Error: File {data_file} not found")
+        print(f"Error: File {data_file} not found")
         return
     
     with open(data_file, 'r') as f:
         reports = json.load(f)
     
     total = len(reports)
-    print(f"✅ Loaded {total:,} reports")
-    print(f"📤 Sending to API: {api_url}")
-    print(f"📦 Batch size: {batch_size}")
-    print(f"⏱️  Delay between batches: {delay}s")
+    print(f"Loaded {total:,} reports")
+    print(f"Sending to API: {api_url}")
+    print(f"Batch size: {batch_size}")
+    print(f"Delay between batches: {delay}s")
     print("=" * 70)
     
     success = 0
@@ -67,11 +67,11 @@ def load_and_send(data_file: str, api_url: str, batch_size: int = 500, delay: fl
                           f"[{rate:.0f} rec/s]")
             else:
                 failed += len(batch)
-                print(f"  ❌ Batch {i//batch_size + 1} failed: HTTP {response.status_code}")
+                print(f"  Batch {i//batch_size + 1} failed: HTTP {response.status_code}")
                 
         except Exception as e:
             failed += len(batch)
-            print(f"  ❌ Batch {i//batch_size + 1} error: {str(e)[:50]}")
+            print(f"  Batch {i//batch_size + 1} error: {str(e)[:50]}")
         
         # Delay between batches
         if delay > 0 and (i + batch_size) < total:
@@ -80,7 +80,7 @@ def load_and_send(data_file: str, api_url: str, batch_size: int = 500, delay: fl
     elapsed = time.time() - start_time
     
     print("=" * 70)
-    print(f"✅ Completed!")
+    print(f"Completed!")
     print(f"   Total: {total:,}")
     print(f"   New URLs indexed: {new:,}")
     print(f"   Existing URLs (skipped): {existing:,}")

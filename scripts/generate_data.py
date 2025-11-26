@@ -345,7 +345,7 @@ def main():
         print(f"  Medium Risk (0.4-0.7): {medium_risk} ({medium_risk/len(reports)*100:.1f}%)")
         print(f"  Low Risk (<0.4):    {low_risk} ({low_risk/len(reports)*100:.1f}%)")
     else:
-        print(f"\n⚠ ML Mode: Risk scores will be calculated by the API")
+        print(f"\nML Mode: Risk scores will be calculated by the API")
     
     # Region distribution
     print(f"\nRegion Distribution:")

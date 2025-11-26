@@ -67,9 +67,9 @@ class E2ETestSuite:
             }
             
             if self.test_results['cluster_health']['passed']:
-                self.log("✓ Cluster health check PASSED", "SUCCESS")
+                self.log("Cluster health check PASSED", "SUCCESS")
             else:
-                self.log("✗ Cluster health check FAILED", "ERROR")
+                self.log("Cluster health check FAILED", "ERROR")
             
             return self.test_results['cluster_health']['passed']
             
@@ -103,7 +103,7 @@ class E2ETestSuite:
         load_time = time.time() - start_time
         
         if success:
-            self.log(f"✓ Data loading completed in {load_time/60:.2f} minutes", "SUCCESS")
+            self.log(f"Data loading completed in {load_time/60:.2f} minutes", "SUCCESS")
             
             # Parse stats
             try:
@@ -127,7 +127,7 @@ class E2ETestSuite:
                     'time_seconds': load_time
                 }
         else:
-            self.log(f"✗ Data loading FAILED", "ERROR")
+            self.log(f"Data loading FAILED", "ERROR")
             self.log(f"Error: {stderr}", "ERROR")
             self.test_results['data_loading'] = {'passed': False, 'error': stderr}
             return False
@@ -239,9 +239,9 @@ class E2ETestSuite:
         }
         
         if self.test_results['query_performance']['passed']:
-            self.log("✓ Query performance testing PASSED", "SUCCESS")
+            self.log("Query performance testing PASSED", "SUCCESS")
         else:
-            self.log("✗ Some queries FAILED", "ERROR")
+            self.log("Some queries FAILED", "ERROR")
         
         return self.test_results['query_performance']['passed']
     
@@ -266,7 +266,7 @@ class E2ETestSuite:
             )
             
             if not success:
-                self.log("✗ Failed to stop node", "ERROR")
+                self.log("Failed to stop node", "ERROR")
                 return False
             
             # Wait for cluster to detect failure
@@ -295,7 +295,7 @@ class E2ETestSuite:
             )
             
             if not success:
-                self.log("✗ Failed to restart node", "ERROR")
+                self.log("Failed to restart node", "ERROR")
                 return False
             
             # Wait for recovery
@@ -320,9 +320,9 @@ class E2ETestSuite:
             }
             
             if self.test_results['fault_tolerance']['passed']:
-                self.log("✓ Fault tolerance testing PASSED", "SUCCESS")
+                self.log("Fault tolerance testing PASSED", "SUCCESS")
             else:
-                self.log("✗ Fault tolerance testing FAILED", "ERROR")
+                self.log("Fault tolerance testing FAILED", "ERROR")
             
             return self.test_results['fault_tolerance']['passed']
             
@@ -384,9 +384,9 @@ class E2ETestSuite:
             }
             
             if balanced:
-                self.log("✓ Data distribution testing PASSED", "SUCCESS")
+                self.log("Data distribution testing PASSED", "SUCCESS")
             else:
-                self.log("✗ Data distribution is imbalanced", "WARNING")
+                self.log("Data distribution is imbalanced", "WARNING")
             
             return True
             
@@ -417,7 +417,7 @@ class E2ETestSuite:
         self.log(f"\nTest Summary: {passed_tests}/{total_tests} phases passed")
         
         for phase, result in self.test_results.items():
-            status = "✓ PASS" if result.get('passed', False) else "✗ FAIL"
+            status = "PASS" if result.get('passed', False) else "FAIL"
             self.log(f"  {phase:30s} : {status}")
         
         # Save report

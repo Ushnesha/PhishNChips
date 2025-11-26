@@ -3,17 +3,47 @@
 Performance Monitoring Script
 Tracks and reports on cluster performance metrics during testing
 """
+import sys
 import time
 import json
+from pathlib import Path
 from datetime import datetime
 from typing import Dict, List
-from elasticsearch import Elasticsearch
 import argparse
+
+# Add parent directory to path to import config
+sys.path.insert(0, str(Path(__file__).parent.parent / 'backend'))
+
+try:
+    from elasticsearch import Elasticsearch
+    from config_cloud import es_config
+    ES_AVAILABLE = True
+except ImportError as e:
+    print(f"Error importing Elasticsearch: {e}")
+    print("Install: pip install elasticsearch")
+    ES_AVAILABLE = False
+    sys.exit(1)
 
 
 class PerformanceMonitor:
-    def __init__(self, es_host: str = 'localhost:9200'):
-        self.es_client = Elasticsearch([f"http://{es_host}"])
+    def __init__(self, es_host: str = None):
+        """
+        Initialize PerformanceMonitor
+        If es_host is None, uses cloud/local config from config_cloud
+        """
+        if es_host:
+            # Legacy support: if es_host is provided, use it
+            self.es_client = Elasticsearch([f"http://{es_host}"])
+            self.is_cloud = False
+        else:
+            # Use cloud/local configuration
+            self.es_client = Elasticsearch(**es_config.get_client_args())
+            self.is_cloud = es_config.is_cloud()
+            if self.is_cloud:
+                print("Connected to Elasticsearch (Cloud)")
+            else:
+                print("Connected to Elasticsearch (Local)")
+        
         self.metrics_history = []
     
     def get_cluster_stats(self) -> Dict:
@@ -103,9 +133,9 @@ class PerformanceMonitor:
         
         test_queries = [
             # Simple term query
-            {'query': {'term': {'region': 'US'}}},
+            {'query': {'term': {'region': 'US'}}, 'size': 100},
             # Range query
-            {'query': {'range': {'risk_score': {'gte': 0.8}}}},
+            {'query': {'range': {'risk_score': {'gte': 0.8}}}, 'size': 100},
             # Aggregation query
             {
                 'size': 0,
@@ -119,7 +149,7 @@ class PerformanceMonitor:
                 }
             },
             # Multi-match query
-            {'query': {'match': {'url': 'login'}}},
+            {'query': {'match': {'url': 'login'}}, 'size': 100},
             # Complex aggregation
             {
                 'size': 0,
@@ -134,10 +164,11 @@ class PerformanceMonitor:
             }
         ]
         
-        for query in test_queries:
+        for query_body in test_queries:
             start = time.time()
             try:
-                self.es_client.search(index='phish-*', body=query, size=100)
+                # ES 8.x API: use body parameter for full query body
+                self.es_client.search(index='phish-*', body=query_body)
                 latency = (time.time() - start) * 1000  # Convert to ms
                 latencies.append(latency)
             except Exception as e:
@@ -304,7 +335,8 @@ class PerformanceMonitor:
 
 def main():
     parser = argparse.ArgumentParser(description='Monitor Elasticsearch cluster performance')
-    parser.add_argument('--es-host', type=str, default='localhost:9200', help='Elasticsearch host')
+    parser.add_argument('--es-host', type=str, default=None, 
+                       help='Elasticsearch host (optional, defaults to cloud/local from .env)')
     parser.add_argument('--duration', type=int, default=60, help='Monitoring duration in seconds')
     parser.add_argument('--interval', type=int, default=10, help='Sampling interval in seconds')
     parser.add_argument('--output', type=str, help='Output file for metrics (JSON)')
@@ -313,7 +345,19 @@ def main():
     
     args = parser.parse_args()
     
-    monitor = PerformanceMonitor(args.es_host)
+    if not ES_AVAILABLE:
+        print("Error: Elasticsearch client not available")
+        sys.exit(1)
+    
+    # Test connection
+    try:
+        monitor = PerformanceMonitor(args.es_host)
+        if not monitor.es_client.ping():
+            print("Error: Cannot connect to Elasticsearch")
+            sys.exit(1)
+    except Exception as e:
+        print(f"Error connecting to Elasticsearch: {e}")
+        sys.exit(1)
     
     if args.snapshot:
         print("Taking performance snapshot...")

@@ -403,7 +403,7 @@ def main():
     print(f"  - US: {us_count:,} ({REGION_DISTRIBUTION['US']*100:.0f}%)")
     print(f"  - EU: {eu_count:,} ({REGION_DISTRIBUTION['EU']*100:.0f}%)")
     print(f"  - Asia: {asia_count:,} ({REGION_DISTRIBUTION['ASIA']*100:.0f}%)")
-    print("\n⚠️  NOTE: All reports include pre-calculated risk_score")
+    print("\nNOTE: All reports include pre-calculated risk_score")
     print("    API will NOT recalculate risk_score (uses provided value)")
     print("=" * 70)
     
@@ -454,14 +454,14 @@ def main():
     # Verify all reports have risk_score
     missing_scores = [i for i, r in enumerate(reports) if r.get('risk_score') is None]
     if missing_scores:
-        print(f"\n⚠️  WARNING: {len(missing_scores)} reports missing risk_score! Calculating now...")
+        print(f"\nWARNING: {len(missing_scores)} reports missing risk_score! Calculating now...")
         for idx in missing_scores:
             reports[idx]['risk_score'] = calculate_risk_score(reports[idx]['url'])
     
     # Shuffle to mix phishing and legitimate
     random.shuffle(reports)
     
-    print(f"\n✅ Generated {len(reports):,} reports (all with pre-calculated risk_score)")
+    print(f"\nGenerated {len(reports):,} reports (all with pre-calculated risk_score)")
     
     # Calculate statistics
     risk_scores = [r['risk_score'] for r in reports]
@@ -487,7 +487,7 @@ def main():
         print(f"\nSaving to {args.save_file}...")
         with open(args.save_file, 'w') as f:
             json.dump(reports, f, indent=2)
-        print(f"✅ Saved {len(reports):,} reports to {args.save_file}")
+        print(f"Saved {len(reports):,} reports to {args.save_file}")
     
     # Send to Elasticsearch or API
     if args.use_es or args.api_url:
@@ -502,13 +502,13 @@ def main():
         
         elapsed = time.time() - start_time
         
-        print(f"\n✅ Sent {success:,} reports successfully")
+        print(f"\nSent {success:,} reports successfully")
         if failed > 0:
-            print(f"⚠️  Failed: {failed:,} reports")
-        print(f"⏱️  Time: {elapsed:.2f} seconds ({len(reports)/elapsed:.0f} reports/sec)")
+            print(f"Failed: {failed:,} reports")
+        print(f"Time: {elapsed:.2f} seconds ({len(reports)/elapsed:.0f} reports/sec)")
     
     print("\n" + "=" * 70)
-    print("✅ Data generation complete!")
+    print("Data generation complete!")
     print("=" * 70)
 
 

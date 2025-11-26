@@ -83,20 +83,20 @@ def test_connection():
             print("ERROR: Failed to ping Elasticsearch")
             sys.exit(1)
         
-        print("✓ Ping successful")
+        print("Ping successful")
         
         # Get cluster info
         info = es.info()
-        print(f"✓ Elasticsearch version: {info['version']['number']}")
-        print(f"✓ Cluster name: {info['cluster_name']}")
+        print(f"Elasticsearch version: {info['version']['number']}")
+        print(f"Cluster name: {info['cluster_name']}")
         
         # Get cluster health
         health = es.cluster.health()
-        print(f"✓ Cluster status: {health['status']}")
-        print(f"✓ Number of nodes: {health['number_of_nodes']}")
-        print(f"✓ Active shards: {health['active_shards']}")
-        print(f"✓ Relocating shards: {health['relocating_shards']}")
-        print(f"✓ Unassigned shards: {health['unassigned_shards']}")
+        print(f"Cluster status: {health['status']}")
+        print(f"Number of nodes: {health['number_of_nodes']}")
+        print(f"Active shards: {health['active_shards']}")
+        print(f"Relocating shards: {health['relocating_shards']}")
+        print(f"Unassigned shards: {health['unassigned_shards']}")
         
         # Get index information
         print()
@@ -134,19 +134,19 @@ def test_connection():
                 document=test_doc,
                 refresh=True
             )
-            print(f"✓ Write successful (doc ID: {result['_id']})")
+            print(f"Write successful (doc ID: {result['_id']})")
             
             # Clean up
             es.delete(index=test_index, id=result['_id'])
-            print(f"✓ Delete successful")
+            print(f"Delete successful")
             
         except Exception as e:
-            print(f"✗ Write/Delete failed: {e}")
+            print(f"Write/Delete failed: {e}")
         
         # Success summary
         print()
         print("=" * 70)
-        print("✅ All tests passed! Elasticsearch is ready.")
+        print("All tests passed! Elasticsearch is ready.")
         print("=" * 70)
         print()
         
@@ -155,7 +155,7 @@ def test_connection():
     except Exception as e:
         print()
         print("=" * 70)
-        print(f"❌ Connection test failed: {e}")
+        print(f"Connection test failed: {e}")
         print("=" * 70)
         print()
         print("Troubleshooting:")

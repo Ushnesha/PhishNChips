@@ -1,0 +1,42 @@
+# High Risk Test URLs for PhishNChips Extension
+# Expected Risk Scores: 0.6 - 0.9
+# These URLs contain multiple suspicious indicators
+
+# Category 1: Suspicious TLD + Multiple Keywords (Risk: ~0.65-0.8)
+http://login-verify-account.tk/secure
+http://secure-banking-update.ml/verify-credentials
+http://account-suspended-confirm.ga/urgent-action
+http://password-reset-verify.cf/login
+http://paypal-account-update.gq/verify-now
+
+# Category 2: IP Address + Suspicious Keywords (Risk: ~0.5-0.7)
+http://192.168.1.100/login-verify
+http://10.0.0.50/account-suspended
+http://172.16.0.25/secure-banking
+http://203.0.113.45/verify-credentials
+
+# Category 3: Suspicious TLD + Banking Keywords (Risk: ~0.7-0.85)
+http://banking-secure-update.tk/verify
+http://chase-bank-login.ml/account
+http://wells-fargo-verify.ga/secure
+http://bank-of-america-update.cf/login
+
+# Category 4: URL Shortener + Suspicious Path (Risk: ~0.4-0.6)
+http://bit.ly/secure-login-verify
+http://tinyurl.com/account-suspended-urgent
+http://t.co/banking-update-now
+
+# Category 5: @ Symbol + Suspicious Domain (Risk: ~0.5-0.7)
+http://example.com@malicious-site.tk/
+http://paypal.com@phishing-domain.ml/verify
+http://amazon.com@suspicious-site.ga/login
+
+# Category 6: Excessive Subdomains + Keywords (Risk: ~0.4-0.6)
+http://a.b.c.d.e.f.g.login-verify.example.com
+http://secure.banking.update.verify.account.tk
+
+# Category 7: Multiple Suspicious Indicators (Risk: ~0.8-0.9)
+http://login-verify-account-suspended.tk/urgent-action-required
+http://secure-banking-paypal-update.ml/verify-credentials-now
+http://192.168.1.1/account-suspended-confirm-urgent
+
