@@ -63,3 +63,4 @@ browser-extension/icons/*.png
 *.ndjson
 data/
 
+scripts/data_1m.json
