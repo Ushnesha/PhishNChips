@@ -339,13 +339,12 @@ def check_url_exists(url: str) -> Optional[Dict]:
     Returns existing document if found, None otherwise
     """
     try:
-        # Search in global index first (faster) - Elasticsearch 8.x format
         try:
             response = es_client.search(
                 index="phish-global",
                 query={
                     "term": {
-                        "url.keyword": url  # Exact match on URL (requires url.keyword field)
+                        "url": url.lower()
                     }
                 },
                 size=1,
@@ -386,7 +385,7 @@ def check_url_exists(url: str) -> Optional[Dict]:
                     index=f"phish-{region}",
                     query={
                         "term": {
-                            "url.keyword": url
+                            "url": url.lower()
                         }
                     },
                     size=1,
@@ -537,7 +536,7 @@ async def report_phishing_bulk(bulk_reports: BulkPhishingReports):
         for report in bulk_reports.reports:
             try:
                 # Check if URL already exists in Elasticsearch
-                existing_doc = check_url_exists(report.url)
+                existing_doc = check_url_exists(url=report.url)
                 
                 if existing_doc:
                     # URL already exists - use existing risk_score
