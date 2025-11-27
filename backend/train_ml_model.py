@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 # Import feature extraction from main module
 import sys
 sys.path.insert(0, str(Path(__file__).parent))
-from main_cloud_ready import extract_url_features, _get_feature_vector
+from main import extract_url_features, _get_feature_vector
 
 
 def load_training_data(data_file: str) -> tuple:
@@ -135,7 +135,7 @@ def generate_synthetic_training_data(output_file: str, num_samples: int = 10000)
     Generate synthetic training data for demonstration
     In production, use real labeled phishing data
     """
-    from main_cloud_ready import extract_url_features, _get_feature_vector
+    from main import extract_url_features, _get_feature_vector
     import random
     
     # Phishing URL patterns
@@ -192,7 +192,7 @@ def load_data_from_elasticsearch(size: int = 10000) -> tuple:
     Uses existing phishing reports with risk_score as label
     """
     try:
-        from config_cloud import es_config
+        from config import es_config
         from elasticsearch import Elasticsearch
         
         # Get Elasticsearch client

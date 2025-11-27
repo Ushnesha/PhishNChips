@@ -22,7 +22,7 @@ import sys
 # Add parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent / 'backend'))
 try:
-    from config_cloud import es_config
+    from config import es_config
     from elasticsearch import Elasticsearch
     ES_AVAILABLE = True
 except ImportError:

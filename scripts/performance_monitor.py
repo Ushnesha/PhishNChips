@@ -11,12 +11,11 @@ from datetime import datetime
 from typing import Dict, List
 import argparse
 
-# Add parent directory to path to import config
 sys.path.insert(0, str(Path(__file__).parent.parent / 'backend'))
 
 try:
     from elasticsearch import Elasticsearch
-    from config_cloud import es_config
+    from config import es_config
     ES_AVAILABLE = True
 except ImportError as e:
     print(f"Error importing Elasticsearch: {e}")
@@ -29,14 +28,12 @@ class PerformanceMonitor:
     def __init__(self, es_host: str = None):
         """
         Initialize PerformanceMonitor
-        If es_host is None, uses cloud/local config from config_cloud
+        If es_host is None, uses cloud/local config from config
         """
         if es_host:
-            # Legacy support: if es_host is provided, use it
             self.es_client = Elasticsearch([f"http://{es_host}"])
             self.is_cloud = False
         else:
-            # Use cloud/local configuration
             self.es_client = Elasticsearch(**es_config.get_client_args())
             self.is_cloud = es_config.is_cloud()
             if self.is_cloud:
