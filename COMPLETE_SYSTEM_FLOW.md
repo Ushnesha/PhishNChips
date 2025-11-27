@@ -6,7 +6,8 @@
 3. [Two Deployment Modes](#two-deployment-modes)
 4. [Elasticsearch Cluster Structure](#elasticsearch-cluster-structure)
 5. [Distributed Features](#distributed-features)
-6. [Data Flow Diagrams](#data-flow-diagrams)
+6. [Kibana Visualization & Live Metrics](#phase-5-kibana-visualization--live-metrics)
+7. [Data Flow Diagrams](#data-flow-diagrams)
 
 ---
 
@@ -17,6 +18,7 @@
 - **Horizontal Scalability**: Sharded indices across multiple nodes
 - **Fault Tolerance**: Replication with automatic failover
 - **Real-time Analysis**: Browser extension with ML-based risk scoring
+- **Live Visualization**: Kibana dashboards for real-time metrics monitoring
 - **Dual Deployment**: Supports both local Docker and cloud Elasticsearch
 
 ---
@@ -751,6 +753,259 @@ Client Query: "Find high-risk URLs in last hour"
 └────────────────────────────────────────┘
 ```
 
+### Complete Flow: Data Ingestion → Kibana Visualization
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    DATA INGESTION FLOW                          │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                   │
+│  Browser Extension → FastAPI → Elasticsearch                     │
+│         ↓                ↓              ↓                         │
+│  Report URL      Index Document   Store in Shards              │
+│                                                                   │
+└───────────────────────────┬─────────────────────────────────────┘
+                            │
+                            │ Data Available in ES
+                            ↓
+┌─────────────────────────────────────────────────────────────────┐
+│                    KIBANA VISUALIZATION FLOW                    │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                   │
+│  Kibana Dashboard (Auto-refresh: 30s)                           │
+│         ↓                                                         │
+│  Query Elasticsearch (Scatter-Gather)                           │
+│         ├─→ phish-us (Shard 0, Shard 1)                         │
+│         ├─→ phish-eu (Shard 0, Shard 1)                         │
+│         ├─→ phish-asia (Shard 0, Shard 1)                       │
+│         └─→ phish-global (Shard 0, Shard 1)                      │
+│         ↓                                                         │
+│  Aggregate Results (Count, Avg, Terms, etc.)                    │
+│         ↓                                                         │
+│  Update Visualizations                                          │
+│         ├─→ Risk Score Distribution                             │
+│         ├─→ Regional Distribution                                │
+│         ├─→ High-Risk Over Time                                 │
+│         ├─→ Top Phishing URLs                                    │
+│         └─→ Reports by Region Over Time                         │
+│         ↓                                                         │
+│  Display Live Metrics (Dashboard)                               │
+│                                                                   │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Phase 5: Kibana Visualization & Live Metrics
+
+### Step 5.1: Kibana Access
+
+**Local Docker**:
+- URL: `http://localhost:5601`
+- No authentication required
+- Starts automatically with `docker-compose up`
+
+**Cloud Elasticsearch**:
+- URL: Provided by Elastic Cloud (e.g., `https://xxxxx.kb.us-east-1.aws.found.io:9243`)
+- Authentication: Elastic Cloud credentials or API key
+- Pre-configured to connect to cloud ES
+
+### Step 5.2: Index Pattern Setup
+
+**Create Index Pattern**:
+1. Navigate to **Stack Management** → **Index Patterns**
+2. Create pattern: `phish-*` (matches all indices)
+3. Select time field: `timestamp`
+4. Verify field mappings (url, risk_score, region, timestamp)
+
+**Why Index Pattern?**
+- Enables time-based filtering
+- Allows cross-index queries
+- Supports aggregations across all regions
+
+### Step 5.3: Real-time Visualizations
+
+**Key Visualizations Created**:
+
+1. **Risk Score Distribution** (Histogram)
+   - Shows distribution of risk scores (0.0-1.0)
+   - Buckets: 0.1 intervals
+   - Purpose: Identify risk score patterns
+
+2. **Regional Distribution** (Pie Chart)
+   - Shows report count by region (US, EU, ASIA)
+   - Purpose: Geographic threat distribution
+
+3. **High-Risk URLs Over Time** (Line Chart)
+   - Tracks high-risk reports (risk_score >= 0.7) over time
+   - Time interval: 1 minute (real-time)
+   - Purpose: Monitor threat trends
+
+4. **Top Phishing URLs** (Data Table)
+   - Lists URLs with highest risk scores
+   - Sorted by risk_score (descending)
+   - Purpose: Identify most dangerous threats
+
+5. **Reports by Region Over Time** (Area Chart)
+   - Compares report volumes across regions
+   - Stacked area chart
+   - Purpose: Regional activity comparison
+
+6. **Average Risk Score by Region** (Metric)
+   - Shows average risk score per region
+   - Purpose: Regional risk assessment
+
+7. **Risk Score Heatmap** (Heat Map)
+   - Visualizes risk score by region and time
+   - Purpose: Identify regional risk patterns
+
+### Step 5.4: Dashboard Creation
+
+**Dashboard Layout**:
+```
+┌─────────────────────┬─────────────────────┐
+│ Risk Score Dist.    │ Regional Dist.      │
+├─────────────────────┼─────────────────────┤
+│ High-Risk Over Time │ Avg Risk by Region │
+├─────────────────────┴─────────────────────┤
+│ Reports by Region Over Time                │
+├────────────────────────────────────────────┤
+│ Risk Score Heatmap                         │
+├────────────────────────────────────────────┤
+│ Top High-Risk URLs                        │
+└────────────────────────────────────────────┘
+```
+
+**Features**:
+- **Auto-refresh**: 30 seconds (real-time monitoring)
+- **Time Range**: Last 1 hour (configurable)
+- **Filters**: Global filters for risk_score, region, time
+- **Sharing**: Permalink and embed options
+
+### Step 5.5: Live Metrics Flow
+
+**Data Flow to Kibana**:
+```
+Elasticsearch Indices
+    ↓ (Query via Kibana API)
+Kibana Query Engine
+    ↓ (Aggregations & Filters)
+Visualization Engine
+    ↓ (Rendering)
+Dashboard Display
+    ↓ (Auto-refresh every 30s)
+Live Metrics Update
+```
+
+**Real-time Updates**:
+1. **New Report Indexed** → Elasticsearch
+2. **Kibana Query** → Scatter-gather across shards
+3. **Aggregation** → Calculate metrics (count, avg, etc.)
+4. **Visualization Update** → Dashboard refreshes
+5. **Display** → User sees updated metrics
+
+**Update Latency**:
+- **Index Refresh**: 1 second (ES default)
+- **Kibana Query**: <100ms (distributed query)
+- **Visualization Render**: <500ms
+- **Total**: <2 seconds from report to dashboard
+
+### Step 5.6: Metrics Tracked
+
+**Throughput Metrics**:
+- Reports per minute/hour
+- Indexing rate (docs/second)
+- Regional throughput comparison
+
+**Risk Metrics**:
+- Average risk score (overall and by region)
+- High-risk report count (risk_score >= 0.7)
+- Critical-risk report count (risk_score >= 0.9)
+- Risk score distribution histogram
+
+**Geographic Metrics**:
+- Reports by region (US, EU, ASIA)
+- Regional risk score averages
+- Cross-region threat comparison
+
+**Temporal Metrics**:
+- Reports over time (time-series)
+- High-risk trends
+- Peak activity periods
+
+**Cluster Metrics** (if monitoring enabled):
+- Cluster health status
+- Active shard count
+- Node count
+- Indexing performance
+
+### Step 5.7: Distributed Querying in Kibana
+
+**How Kibana Queries Work**:
+
+1. **User Interaction**:
+   - User applies filter or changes time range
+   - Kibana generates Elasticsearch query
+
+2. **Query Execution**:
+   ```
+   Kibana Dashboard
+       ↓
+   Elasticsearch Query (scatter-gather)
+       ├─→ phish-us (Shard 0, Shard 1)
+       ├─→ phish-eu (Shard 0, Shard 1)
+       ├─→ phish-asia (Shard 0, Shard 1)
+       └─→ phish-global (Shard 0, Shard 1)
+       ↓
+   Parallel Execution on All Shards
+       ↓
+   Results Merged and Aggregated
+       ↓
+   Visualization Updated
+   ```
+
+3. **Performance**:
+   - **Query Latency**: P50 <100ms, P95 <200ms
+   - **Aggregation Time**: <500ms for complex aggregations
+   - **Visualization Render**: <500ms
+
+### Step 5.8: Auto-refresh Configuration
+
+**Recommended Settings**:
+
+**Real-time Monitoring**:
+- Refresh interval: **30 seconds**
+- Time range: **Last 1 hour**
+- Auto-apply: **Enabled**
+
+**Historical Analysis**:
+- Refresh interval: **5 minutes** (or disabled)
+- Time range: **Last 24 hours** or custom
+- Auto-apply: **Enabled**
+
+**Configuration Steps**:
+1. Open dashboard
+2. Click **Time picker** (top right)
+3. Toggle **Auto-refresh** ON
+4. Select interval (30s, 1m, 5m, etc.)
+5. Set time range
+
+### Step 5.9: Dashboard Sharing
+
+**Permalink**:
+- Click **Share** → **Permalink**
+- Generates URL with current filters/time range
+- Share with team members
+
+**Embed**:
+- Click **Share** → **Embed**
+- Generates iframe code
+- Embed in other dashboards or pages
+
+**Export**:
+- Export dashboard as PDF/image
+- Scheduled reports (if available)
+
 ---
 
 ## Summary
@@ -760,7 +1015,8 @@ Client Query: "Find high-risk URLs in last hour"
 1. **Browser Extension**: Real-time URL analysis and reporting
 2. **FastAPI Backend**: RESTful API with dual indexing strategy
 3. **Elasticsearch Cluster**: Distributed database with sharding and replication
-4. **Dual Deployment**: Local Docker or Cloud Elasticsearch
+4. **Kibana Dashboard**: Live metrics visualization and monitoring
+5. **Dual Deployment**: Local Docker or Cloud Elasticsearch
 
 ### Distributed Features Demonstrated
 
@@ -780,7 +1036,38 @@ Client Query: "Find high-risk URLs in last hour"
 
 ---
 
-**Document Version**: 1.0  
+---
+
+## Additional Resources
+
+### Kibana Visualization Guide
+
+For detailed instructions on setting up Kibana dashboards and visualizations, see:
+- **[KIBANA_VISUALIZATION_GUIDE.md](./KIBANA_VISUALIZATION_GUIDE.md)**: Complete guide for creating visualizations, dashboards, and configuring auto-refresh
+
+### Quick Reference
+
+**Access Points**:
+- **Local Kibana**: http://localhost:5601
+- **Cloud Kibana**: Check Elastic Cloud console for URL
+- **API Docs**: http://localhost:8000/docs
+- **Elasticsearch**: http://localhost:9200 (local)
+
+**Key Commands**:
+```bash
+# Start all services (including Kibana)
+docker-compose up -d
+
+# Check Kibana logs
+docker-compose logs kibana
+
+# Access Kibana
+open http://localhost:5601
+```
+
+---
+
+**Document Version**: 1.1  
 **Last Updated**: 2025-01-26  
 **Author**: PhishNChips Development Team
 
