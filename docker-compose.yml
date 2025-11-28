@@ -1,5 +1,6 @@
 services:
-  # Elasticsearch Node 1 (US-East Region)
+  # Local Elasticsearch services (only used when DEPLOYMENT_TYPE=local)
+  # Comment out or remove these when using Elasticsearch Cloud
   elasticsearch-us:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
     container_name: es-us-east
@@ -28,8 +29,11 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
+    profiles:
+      - local  # Only start with --profile local
 
   # Elasticsearch Node 2 (EU-Central Region)
+  # Only used when DEPLOYMENT_TYPE=local
   elasticsearch-eu:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
     container_name: es-eu-central
@@ -58,8 +62,11 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
+    profiles:
+      - local  # Only start with --profile local
 
   # Elasticsearch Node 3 (Asia-South Region)
+  # Only used when DEPLOYMENT_TYPE=local
   elasticsearch-asia:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
     container_name: es-asia-south
@@ -88,8 +95,12 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
+    profiles:
+      - local  # Only start with --profile local
 
-  # Kibana
+  # Kibana (only used with local Elasticsearch)
+  # For Elasticsearch Cloud, use the Kibana URL provided by Elastic Cloud
+  # Comment out this service when using DEPLOYMENT_TYPE=cloud
   kibana:
     image: docker.elastic.co/kibana/kibana:8.11.0
     container_name: kibana
@@ -110,32 +121,44 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
+    profiles:
+      - local  # Only start with --profile local
 
   # FastAPI Backend Service
+  # Uses Elasticsearch Cloud when DEPLOYMENT_TYPE=cloud in .env
+  # Uses local Elasticsearch when DEPLOYMENT_TYPE=local
   api-service:
     build:
       context: ./backend
       dockerfile: Dockerfile
     container_name: phish-api
     env_file:
-      - .env  # Load .env file for configuration
+      - .env  # Load .env file for configuration (must contain ES Cloud credentials)
     environment:
-      - DEPLOYMENT_TYPE=${DEPLOYMENT_TYPE:-local}  # Default to local if not set
-      - ELASTICSEARCH_HOSTS=http://elasticsearch-us:9200,http://elasticsearch-eu:9200,http://elasticsearch-asia:9200
+      # Deployment type from .env (cloud or local)
+      - DEPLOYMENT_TYPE=${DEPLOYMENT_TYPE:-local}
+      # Elasticsearch Cloud credentials (from .env)
+      - ELASTIC_CLOUD_ID=${ELASTIC_CLOUD_ID:-}
+      - ELASTIC_USER=${ELASTIC_USER:-elastic}
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD:-}
+      - ELASTIC_API_KEY=${ELASTIC_API_KEY:-}
+      # Local ES hosts (only used when DEPLOYMENT_TYPE=local)
+      - ELASTICSEARCH_HOSTS=${ELASTICSEARCH_HOSTS:-http://elasticsearch-us:9200,http://elasticsearch-eu:9200,http://elasticsearch-asia:9200}
+      # API settings
       - API_PORT=8000
       - API_HOST=0.0.0.0
-      - API_RELOAD=true
+      - API_RELOAD=false
+      # ES connection settings
+      - ES_REQUEST_TIMEOUT=${ES_REQUEST_TIMEOUT:-30}
+      - ES_MAX_RETRIES=${ES_MAX_RETRIES:-3}
+      - ES_RETRY_ON_TIMEOUT=${ES_RETRY_ON_TIMEOUT:-true}
     ports:
       - 8000:8000
     networks:
       - phish-network
-    depends_on:
-      elasticsearch-us:
-        condition: service_healthy  # Wait for health check
-      elasticsearch-eu:
-        condition: service_healthy
-      elasticsearch-asia:
-        condition: service_healthy
+    # Note: When using DEPLOYMENT_TYPE=cloud, local ES services are not needed
+    # Start only api-service: docker-compose up api-service
+    # For local ES: docker-compose --profile local up
     volumes:
       - ./backend:/app
     command: uvicorn main:app --host 0.0.0.0 --port 8000 --workers 4 --timeout-keep-alive 300 --limit-concurrency 1000 --no-access-log
