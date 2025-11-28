@@ -1,0 +1,31 @@
+{
+  "test_start": "2025-11-28T00:30:43.707944",
+  "scenarios": [
+    {
+      "scenario": "1-node-failure",
+      "num_failed_nodes": 1,
+      "test_duration_seconds": 60.37607502937317,
+      "baseline": {
+        "availability": 1.0,
+        "avg_latency_ms": 252.644944190979,
+        "queries": 20
+      },
+      "during_failure": {
+        "total_queries": 48,
+        "successful_queries": 48,
+        "failed_queries": 0,
+        "availability_percent": 100.0,
+        "avg_latency_ms": 253.5966436068217,
+        "p95_latency_ms": 265.34342765808105,
+        "p99_latency_ms": 284.8529815673828,
+        "error_samples": []
+      },
+      "recovery": {
+        "availability": 1.0,
+        "queries": 10
+      },
+      "target_met": true
+    }
+  ],
+  "test_end": "2025-11-28T00:33:02.261100"
+}

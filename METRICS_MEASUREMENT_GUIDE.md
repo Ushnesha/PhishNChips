@@ -129,7 +129,79 @@ curl -X PUT "$ENDPOINT/_cluster/settings" \
 
 ## Metric 2: Data Availability During Failure
 
-**Target:** > 99.9% (1 node), > 95% (2 nodes)
+**Target:** > 99.9% (1 node failure), > 95% (2 nodes failure)
+
+**Definition:** Percentage of time data remains queryable during node failures. This validates DDS fault tolerance.
+
+### Method 1: Using Automated Script (Recommended)
+
+```bash
+# Run comprehensive availability measurement
+python3 scripts/measure_data_availability.py \
+  --scenario all \
+  --duration 300 \
+  --query-interval 0.5 \
+  --output data_availability_results.json
+
+# Or test specific scenarios:
+# 1-node failure only
+python3 scripts/measure_data_availability.py \
+  --scenario 1-node \
+  --duration 300 \
+  --output data_availability_1node.json
+
+# 2-node failure only
+python3 scripts/measure_data_availability.py \
+  --scenario 2-node \
+  --duration 300 \
+  --output data_availability_2node.json
+
+# For local Docker, specify node names:
+python3 scripts/measure_data_availability.py \
+  --scenario 1-node \
+  --nodes es-us-east \
+  --duration 300
+```
+
+**What the script does:**
+1. Measures baseline availability (before failure)
+2. Simulates node failure (1 or 2 nodes)
+3. Continuously queries data during failure period
+4. Calculates availability percentage
+5. Restores nodes and verifies recovery
+6. Generates detailed JSON report
+
+**Expected Output:**
+```
+MEASURING DATA AVAILABILITY DURING 1-NODE FAILURE
+================================================================================
+[1] BASELINE MEASUREMENT (Before Failure)
+  Baseline query 5/20: 5/5 successful
+  ...
+  Availability: 100.00%
+  
+[2] SIMULATING 1-NODE FAILURE
+  Excluding 1 node(s) from allocation: instance-0000000000
+  
+[3] MEASURING AVAILABILITY DURING FAILURE
+  Duration: 300 seconds
+  [10s] Queries: 20, Success: 20, Failed: 0, Availability: 100.00%
+  ...
+  
+[4] RESTORING NODES
+  Restored node allocation
+  
+[5] VERIFYING RECOVERY
+  Recovery Availability: 100.00%
+
+RESULTS - 1-NODE FAILURE
+================================================================================
+Data Availability: 99.95%
+Target: >99.9%
+Target Met: ✓ YES
+```
+
+### Method 2: Manual Measurement
 
 ### Step 1: Baseline Query Test
 
@@ -362,6 +434,61 @@ Theoretical with 3 nodes (+50%):
 ## Metric 5: Dashboard Update Latency
 
 **Target:** < 3s total, < 1s refresh interval
+
+**Definition:** End-to-end delay from report submission to when it appears in queries/visualizations. Validates near-real-time analytics.
+
+### Method 1: Using Automated Script (Recommended)
+
+```bash
+# Run comprehensive dashboard latency measurement
+python3 scripts/measure_dashboard_latency.py \
+  --num-tests 10 \
+  --delay 2.0 \
+  --output dashboard_latency_results.json
+
+# More tests for better statistics
+python3 scripts/measure_dashboard_latency.py \
+  --num-tests 20 \
+  --delay 1.5
+```
+
+**What the script does:**
+1. Checks Elasticsearch refresh interval setting
+2. Submits multiple test reports with unique identifiers
+3. Measures time from submission to when document is queryable
+4. Calculates statistics (avg, min, max, percentiles)
+5. Verifies targets are met
+6. Generates detailed JSON report
+
+**Expected Output:**
+```
+MEASURING DASHBOARD UPDATE LATENCY
+================================================================================
+[1] CHECKING REFRESH INTERVAL
+  Refresh Interval: 1s
+  Target: <= 1s
+  Target Met: ✓ YES
+
+[2] RUNNING 10 LATENCY TESTS
+  [Test 1234567890-0] Submitting report...
+  [Test 1234567890-0] Waiting for document via API...
+  [Test 1234567890-0] ✓ Total latency: 1250ms
+  ...
+
+[3] CALCULATING STATISTICS
+  Total Latency (Report → Queryable):
+    Average: 1350ms (1.35s)
+    Min: 1100ms
+    Max: 1800ms
+    P50: 1300ms
+    P95: 1700ms
+    P99: 1800ms
+  
+  Target: < 3s total latency
+  Target Met: ✓ YES
+```
+
+### Method 2: Manual Measurement
 
 ### Step 1: Send Test Report
 
@@ -910,7 +1037,7 @@ Use this checklist to ensure all metrics are measured:
 python3 PhishNChips/scripts/fault_tolerance_demo_script.py
 
 # 2. Data Availability
-./test_data_availability.sh
+python3 scripts/measure_data_availability.py --scenario all --duration 300
 
 # 3. Shard Reallocation
 python3 scripts/performance_monitor.py --duration 300 --interval 5
@@ -919,7 +1046,7 @@ python3 scripts/performance_monitor.py --duration 300 --interval 5
 python3 PhishNChips/scripts/measure_horizontal_scalability.py
 
 # 5. Dashboard Latency
-# (Manual test + API latency test)
+python3 scripts/measure_dashboard_latency.py --num-tests 10
 
 # 6. Aggregation Efficiency
 python3 PhishNChips/scripts/measure_query_latency.py --query aggregation

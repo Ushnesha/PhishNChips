@@ -1,0 +1,165 @@
+{
+  "test_start": "2025-11-28T01:06:24.792517",
+  "measurements": [
+    {
+      "test_id": "1764291985-0",
+      "submission_time": "2025-11-28T01:06:25.171482",
+      "submit_latency_ms": 1542.9229736328125,
+      "submit_success": true,
+      "es_searchable_latency_s": 5.0,
+      "es_searchable": false,
+      "api_searchable_latency_s": 0.10516595840454102,
+      "api_searchable": true,
+      "total_latency_s": 1.6480889320373535,
+      "total_latency_ms": 1648.0889320373535,
+      "success": true
+    },
+    {
+      "test_id": "1764291993-1",
+      "submission_time": "2025-11-28T01:06:33.849819",
+      "submit_latency_ms": 1867.9509162902832,
+      "submit_success": true,
+      "es_searchable_latency_s": 5.0,
+      "es_searchable": false,
+      "api_searchable_latency_s": 0.10112619400024414,
+      "api_searchable": true,
+      "total_latency_s": 1.9690771102905273,
+      "total_latency_ms": 1969.0771102905273,
+      "success": true
+    },
+    {
+      "test_id": "1764292002-2",
+      "submission_time": "2025-11-28T01:06:42.915051",
+      "submit_latency_ms": 1400.0866413116455,
+      "submit_success": true,
+      "es_searchable_latency_s": 5.0,
+      "es_searchable": false,
+      "api_searchable_latency_s": 0.1369171142578125,
+      "api_searchable": true,
+      "total_latency_s": 1.537003755569458,
+      "total_latency_ms": 1537.003755569458,
+      "success": true
+    },
+    {
+      "test_id": "1764292011-3",
+      "submission_time": "2025-11-28T01:06:51.596364",
+      "submit_latency_ms": 1175.3840446472168,
+      "submit_success": true,
+      "es_searchable_latency_s": 5.0,
+      "es_searchable": false,
+      "api_searchable_latency_s": 0.11185526847839355,
+      "api_searchable": true,
+      "total_latency_s": 1.2872393131256104,
+      "total_latency_ms": 1287.2393131256104,
+      "success": true
+    },
+    {
+      "test_id": "1764292019-4",
+      "submission_time": "2025-11-28T01:06:59.968413",
+      "submit_latency_ms": 1387.1099948883057,
+      "submit_success": true,
+      "es_searchable_latency_s": 5.0,
+      "es_searchable": false,
+      "api_searchable_latency_s": 0.10595107078552246,
+      "api_searchable": true,
+      "total_latency_s": 1.4930610656738281,
+      "total_latency_ms": 1493.0610656738281,
+      "success": true
+    },
+    {
+      "test_id": "1764292028-5",
+      "submission_time": "2025-11-28T01:07:08.517003",
+      "submit_latency_ms": 1283.8220596313477,
+      "submit_success": true,
+      "es_searchable_latency_s": 5.0,
+      "es_searchable": false,
+      "api_searchable_latency_s": 0.11002802848815918,
+      "api_searchable": true,
+      "total_latency_s": 1.3938500881195068,
+      "total_latency_ms": 1393.8500881195068,
+      "success": true
+    },
+    {
+      "test_id": "1764292037-6",
+      "submission_time": "2025-11-28T01:07:17.009286",
+      "submit_latency_ms": 1377.0077228546143,
+      "submit_success": true,
+      "es_searchable_latency_s": 5.0,
+      "es_searchable": false,
+      "api_searchable_latency_s": 0.12509799003601074,
+      "api_searchable": true,
+      "total_latency_s": 1.502105712890625,
+      "total_latency_ms": 1502.105712890625,
+      "success": true
+    },
+    {
+      "test_id": "1764292045-7",
+      "submission_time": "2025-11-28T01:07:25.644160",
+      "submit_latency_ms": 1182.4169158935547,
+      "submit_success": true,
+      "es_searchable_latency_s": 5.0,
+      "es_searchable": false,
+      "api_searchable_latency_s": 0.11089777946472168,
+      "api_searchable": true,
+      "total_latency_s": 1.2933146953582764,
+      "total_latency_ms": 1293.3146953582764,
+      "success": true
+    },
+    {
+      "test_id": "1764292054-8",
+      "submission_time": "2025-11-28T01:07:34.100563",
+      "submit_latency_ms": 1300.0802993774414,
+      "submit_success": true,
+      "es_searchable_latency_s": 5.0,
+      "es_searchable": false,
+      "api_searchable_latency_s": 0.10959291458129883,
+      "api_searchable": true,
+      "total_latency_s": 1.4096732139587402,
+      "total_latency_ms": 1409.6732139587402,
+      "success": true
+    },
+    {
+      "test_id": "1764292062-9",
+      "submission_time": "2025-11-28T01:07:42.585569",
+      "submit_latency_ms": 1263.1869316101074,
+      "submit_success": true,
+      "es_searchable_latency_s": 5.0,
+      "es_searchable": false,
+      "api_searchable_latency_s": 0.10111117362976074,
+      "api_searchable": true,
+      "total_latency_s": 1.3642981052398682,
+      "total_latency_ms": 1364.2981052398682,
+      "success": true
+    }
+  ],
+  "summary": {
+    "total_tests": 10,
+    "successful_tests": 10,
+    "failed_tests": 0,
+    "success_rate": 1.0,
+    "total_latency": {
+      "min_ms": 1287.2393131256104,
+      "max_ms": 1969.0771102905273,
+      "avg_ms": 1489.7711992263794,
+      "p50_ms": 1493.0610656738281,
+      "p95_ms": 1969.0771102905273,
+      "p99_ms": 1969.0771102905273
+    },
+    "submit_latency": {
+      "min_ms": 1175.3840446472168,
+      "max_ms": 1867.9509162902832,
+      "avg_ms": 1377.996850013733
+    },
+    "api_searchable_latency": {
+      "min_ms": 101.11117362976074,
+      "max_ms": 136.9171142578125,
+      "avg_ms": 111.77434921264648
+    },
+    "target_total_latency_s": 3.0,
+    "target_met": true
+  },
+  "refresh_interval": "1s",
+  "refresh_interval_seconds": 1.0,
+  "refresh_target_met": true,
+  "test_end": "2025-11-28T01:07:48.968741"
+}

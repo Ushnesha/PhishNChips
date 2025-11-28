@@ -56,9 +56,6 @@ logs/
 # Node modules (if any)
 node_modules/
 
-# Generated icons
-browser-extension/icons/*.png
-
 # Generated data
 *.ndjson
 data/
