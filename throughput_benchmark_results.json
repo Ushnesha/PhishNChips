@@ -1,11 +1,11 @@
 {
   "multi": {
-    "total_reports": 50000,
-    "num_clients": 5,
-    "successful": 50000,
+    "total_reports": 100000,
+    "num_clients": 10,
+    "successful": 100000,
     "failed": 0,
-    "total_time": 4.948112964630127,
-    "throughput": 10104.86226919387,
+    "total_time": 5.86713719367981,
+    "throughput": 17044.08755052155,
     "target_met": true
   }
 }

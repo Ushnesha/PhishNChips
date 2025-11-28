@@ -4,6 +4,8 @@ Benchmark script to test indexing throughput
 Target: >1000 reports/sec (single client), >5000 reports/sec (multi-client)
 """
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 import time
 import json
 import argparse
@@ -33,45 +35,115 @@ def generate_test_report(index: int) -> Dict:
     }
 
 
-def send_bulk_request(api_url: str, reports: List[Dict], batch_num: int) -> Dict:
-    """Send a bulk request to the API"""
-    try:
-        start_time = time.time()
-        response = requests.post(
-            f"{api_url}/report/bulk",
-            json={"reports": reports, "skip_duplicate_check": True},
-            timeout=300
-        )
-        elapsed = time.time() - start_time
-        
-        if response.status_code in [200, 201]:
-            result = response.json()
-            return {
-                "batch": batch_num,
-                "success": True,
-                "total": len(reports),
-                "successful": result.get('successful', 0),
-                "failed": result.get('failed', 0),
-                "elapsed": elapsed,
-                "throughput": len(reports) / elapsed if elapsed > 0 else 0,
-                "api_throughput": result.get('throughput_reports_per_sec', 0)
-            }
-        else:
+def create_session_with_retries() -> requests.Session:
+    """Create a requests session with retry logic and connection pooling"""
+    session = requests.Session()
+    
+    # Retry strategy
+    retry_strategy = Retry(
+        total=5,
+        backoff_factor=1,
+        status_forcelist=[429, 500, 502, 503, 504],
+        allowed_methods=["POST", "GET"],
+        raise_on_status=False
+    )
+    
+    # HTTP adapter with retries and connection pooling
+    adapter = HTTPAdapter(
+        max_retries=retry_strategy,
+        pool_connections=20,
+        pool_maxsize=20,
+        pool_block=False
+    )
+    
+    session.mount("http://", adapter)
+    session.mount("https://", adapter)
+    
+    return session
+
+
+def send_bulk_request(api_url: str, reports: List[Dict], batch_num: int, session: requests.Session = None) -> Dict:
+    """Send a bulk request to the API with retry logic"""
+    if session is None:
+        session = requests.Session()
+    
+    max_retries = 3
+    retry_delay = 2
+    
+    for attempt in range(max_retries):
+        try:
+            start_time = time.time()
+            response = session.post(
+                f"{api_url}/report/bulk",
+                json={"reports": reports, "skip_duplicate_check": True},
+                timeout=600,  # Increased timeout for large batches
+                headers={"Content-Type": "application/json"}
+            )
+            elapsed = time.time() - start_time
+            
+            if response.status_code in [200, 201]:
+                result = response.json()
+                return {
+                    "batch": batch_num,
+                    "success": True,
+                    "total": len(reports),
+                    "successful": result.get('successful', 0),
+                    "failed": result.get('failed', 0),
+                    "elapsed": elapsed,
+                    "throughput": len(reports) / elapsed if elapsed > 0 else 0,
+                    "api_throughput": result.get('throughput_reports_per_sec', 0)
+                }
+            elif response.status_code == 503:
+                # Service unavailable - retry
+                if attempt < max_retries - 1:
+                    time.sleep(retry_delay * (attempt + 1))
+                    continue
+                else:
+                    return {
+                        "batch": batch_num,
+                        "success": False,
+                        "total": len(reports),
+                        "error": f"HTTP {response.status_code} (Service Unavailable after {max_retries} retries)",
+                        "elapsed": elapsed
+                    }
+            else:
+                return {
+                    "batch": batch_num,
+                    "success": False,
+                    "total": len(reports),
+                    "error": f"HTTP {response.status_code}",
+                    "elapsed": elapsed
+                }
+        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as e:
+            if attempt < max_retries - 1:
+                wait_time = retry_delay * (attempt + 1)
+                print(f"  Connection error (attempt {attempt + 1}/{max_retries}), retrying in {wait_time}s...")
+                time.sleep(wait_time)
+                continue
+            else:
+                return {
+                    "batch": batch_num,
+                    "success": False,
+                    "total": len(reports),
+                    "error": f"Connection error after {max_retries} retries: {str(e)[:100]}",
+                    "elapsed": 0
+                }
+        except Exception as e:
             return {
                 "batch": batch_num,
                 "success": False,
                 "total": len(reports),
-                "error": f"HTTP {response.status_code}",
-                "elapsed": elapsed
+                "error": str(e)[:100],
+                "elapsed": 0
             }
-    except Exception as e:
-        return {
-            "batch": batch_num,
-            "success": False,
-            "total": len(reports),
-            "error": str(e),
-            "elapsed": 0
-        }
+    
+    return {
+        "batch": batch_num,
+        "success": False,
+        "total": len(reports),
+        "error": "Max retries exceeded",
+        "elapsed": 0
+    }
 
 
 def single_client_test(api_url: str, total_reports: int, batch_size: int = 1000):
@@ -95,12 +167,18 @@ def single_client_test(api_url: str, total_reports: int, batch_size: int = 1000)
     
     print(f"Sending {len(batches)} batches...\n")
     
+    # Create session with connection pooling
+    session = create_session_with_retries()
+    
     start_time = time.time()
     results = []
     
-    for i, batch in enumerate(batches, 1):
-        result = send_bulk_request(api_url, batch, i)
-        results.append(result)
+    try:
+        for i, batch in enumerate(batches, 1):
+            result = send_bulk_request(api_url, batch, i, session)
+            results.append(result)
+    finally:
+        session.close()
         
         if result['success']:
             print(f"Batch {i:3d}/{len(batches)}: "
@@ -176,11 +254,16 @@ def multi_client_test(api_url: str, total_reports: int, num_clients: int = 5, ba
     
     def run_client(client_id: int, batches: List[List[Dict]]):
         """Run a single client"""
+        # Each client gets its own session with connection pooling
+        session = create_session_with_retries()
         client_results = []
-        for i, batch in enumerate(batches, 1):
-            result = send_bulk_request(api_url, batch, i)
-            result['client_id'] = client_id
-            client_results.append(result)
+        try:
+            for i, batch in enumerate(batches, 1):
+                result = send_bulk_request(api_url, batch, i, session)
+                result['client_id'] = client_id
+                client_results.append(result)
+        finally:
+            session.close()
         return client_results
     
     # Run clients in parallel
@@ -242,17 +325,34 @@ def main():
     
     args = parser.parse_args()
     
-    # Test API connection
+    # Test API connection with retry
+    print(f"Testing API connection at {args.api_url}...")
+    session = create_session_with_retries()
     try:
-        response = requests.get(f"{args.api_url}/health", timeout=5)
-        if response.status_code != 200:
-            print(f"API health check failed: HTTP {response.status_code}")
-            return
-    except Exception as e:
-        print(f"Cannot connect to API at {args.api_url}: {e}")
-        return
-    
-    print("API is reachable")
+        for attempt in range(3):
+            try:
+                response = session.get(f"{args.api_url}/health", timeout=10)
+                if response.status_code == 200:
+                    print("✓ API is reachable and healthy")
+                    break
+                else:
+                    print(f"⚠ API health check returned HTTP {response.status_code}")
+                    if attempt < 2:
+                        time.sleep(2)
+                        continue
+                    else:
+                        print("API health check failed after retries")
+                        return
+            except Exception as e:
+                if attempt < 2:
+                    print(f"  Connection attempt {attempt + 1} failed, retrying...")
+                    time.sleep(2)
+                else:
+                    print(f"✗ Cannot connect to API at {args.api_url}: {e}")
+                    print("  Make sure the API is running: docker-compose up api-service")
+                    return
+    finally:
+        session.close()
     
     results = {}
     

@@ -1,0 +1,39 @@
+Testing API connection at http://localhost:8000...
+✓ API is reachable and healthy
+
+======================================================================
+MULTI-CLIENT THROUGHPUT TEST
+======================================================================
+Total reports: 100,000
+Number of clients: 10
+Batch size per client: 1,000
+Target: >5000 reports/sec
+======================================================================
+
+Generating test reports...
+Sending from 10 clients in parallel...
+
+Client 0 completed: 10 batches
+Client 9 completed: 10 batches
+Client 7 completed: 10 batches
+Client 2 completed: 10 batches
+Client 3 completed: 10 batches
+Client 1 completed: 10 batches
+Client 8 completed: 10 batches
+Client 4 completed: 10 batches
+Client 6 completed: 10 batches
+Client 5 completed: 10 batches
+
+======================================================================
+RESULTS - Multi-Client
+======================================================================
+Total reports: 100,000
+Number of clients: 10
+Successful: 100,000
+Failed: 0
+Total time: 5.87 seconds
+Overall throughput: 17044 reports/sec
+Target met: YES (>5000 reports/sec)
+======================================================================
+
+Results saved to throughput_benchmark_results.json

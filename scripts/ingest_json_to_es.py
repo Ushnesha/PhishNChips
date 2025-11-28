@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / 'backend'))
 try:
     from elasticsearch import Elasticsearch
     from elasticsearch.helpers import bulk
-    from config_cloud import es_config
+    from config import es_config
     ES_AVAILABLE = True
 except ImportError as e:
     print(f"Error importing Elasticsearch: {e}")

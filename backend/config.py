@@ -1,52 +1,112 @@
 """
-Configuration management for PhishNChips API
+Cloud-aware configuration for PhishNChips API
+Supports both local Docker and cloud Elasticsearch deployments
 """
 import os
-from typing import List
+from typing import List, Optional
+from dotenv import load_dotenv
+
+load_dotenv()
+
+class ElasticsearchConfig:
+    """Elasticsearch connection configuration"""
+    
+    def __init__(self):
+        # Deployment type: 'local' or 'cloud'
+        self.deployment_type = os.getenv('DEPLOYMENT_TYPE', 'local')
+        
+        # Cloud-specific settings
+        self.cloud_id = os.getenv('ELASTIC_CLOUD_ID')
+        self.elastic_user = os.getenv('ELASTIC_USER', 'elastic')
+        self.elastic_password = os.getenv('ELASTIC_PASSWORD')
+        self.elastic_api_key = os.getenv('ELASTIC_API_KEY')
+        
+        # Local/custom endpoint settings
+        self.hosts = self._parse_hosts()
+        
+        # Connection settings
+        self.request_timeout = int(os.getenv('ES_REQUEST_TIMEOUT', '30'))
+        self.max_retries = int(os.getenv('ES_MAX_RETRIES', '3'))
+        self.retry_on_timeout = os.getenv('ES_RETRY_ON_TIMEOUT', 'true').lower() == 'true'
+    
+    def _parse_hosts(self) -> List[str]:
+        """Parse Elasticsearch hosts from environment"""
+        hosts_str = os.getenv(
+            'ELASTICSEARCH_HOSTS',
+            'http://elasticsearch-us:9200,http://elasticsearch-eu:9200,http://elasticsearch-asia:9200'
+        )
+        return [h.strip() for h in hosts_str.split(',')]
+    
+    def is_cloud(self) -> bool:
+        """Check if using cloud deployment"""
+        return self.deployment_type == 'cloud' or self.cloud_id is not None
+    
+    def get_client_args(self) -> dict:
+        """Get arguments for Elasticsearch client initialization"""
+        if self.is_cloud() and self.cloud_id:
+            # Cloud deployment with Cloud ID
+            args = {
+                'cloud_id': self.cloud_id,
+                'request_timeout': self.request_timeout,
+                'max_retries': self.max_retries,
+                'retry_on_timeout': self.retry_on_timeout
+            }
+            
+            # Authentication
+            if self.elastic_api_key:
+                args['api_key'] = self.elastic_api_key
+            else:
+                args['basic_auth'] = (self.elastic_user, self.elastic_password)
+            
+            return args
+        
+        else:
+            # Local or custom endpoint deployment
+            args = {
+                'hosts': self.hosts,
+                'request_timeout': self.request_timeout,
+                'max_retries': self.max_retries,
+                'retry_on_timeout': self.retry_on_timeout
+            }
+            
+            # Check if HTTPS (cloud endpoint without cloud_id)
+            if any(h.startswith('https://') for h in self.hosts):
+                args['verify_certs'] = True
+                
+                if self.elastic_api_key:
+                    args['api_key'] = self.elastic_api_key
+                elif self.elastic_password:
+                    args['basic_auth'] = (self.elastic_user, self.elastic_password)
+            else:
+                # Local HTTP - no auth needed
+                args['verify_certs'] = False
+            
+            return args
+    
+    def __repr__(self):
+        if self.is_cloud():
+            return f"ElasticsearchConfig(type=cloud, cloud_id={self.cloud_id[:20]}...)"
+        else:
+            return f"ElasticsearchConfig(type=local, hosts={self.hosts})"
 
 
-class Settings:
-    """Application settings"""
+class APIConfig:
+    """API server configuration"""
     
-    # API Settings
-    API_TITLE: str = "PhishNChips API"
-    API_VERSION: str = "1.0.0"
-    API_DESCRIPTION: str = "Distributed Phishing Intelligence Platform"
+    def __init__(self):
+        self.port = int(os.getenv('API_PORT', '8000'))
+        self.host = os.getenv('API_HOST', '0.0.0.0')
+        self.reload = os.getenv('API_RELOAD', 'false').lower() == 'true'
+        self.cors_origins = self._parse_cors_origins()
     
-    # Elasticsearch Settings
-    ELASTICSEARCH_HOSTS: List[str] = os.getenv(
-        "ELASTICSEARCH_HOSTS",
-        "http://localhost:9200"
-    ).split(",")
-    
-    ES_REQUEST_TIMEOUT: int = int(os.getenv("ES_REQUEST_TIMEOUT", "30"))
-    ES_MAX_RETRIES: int = int(os.getenv("ES_MAX_RETRIES", "3"))
-    
-    # Index Settings
-    INDEX_PREFIX: str = "phish"
-    GLOBAL_INDEX: str = "phish-global"
-    
-    # Regional Settings
-    REGIONS: List[str] = ["US", "EU", "ASIA"]
-    DEFAULT_REGION: str = os.getenv("DEFAULT_REGION", "US")
-    
-    # Performance Settings
-    MAX_QUERY_SIZE: int = int(os.getenv("MAX_QUERY_SIZE", "1000"))
-    DEFAULT_QUERY_SIZE: int = int(os.getenv("DEFAULT_QUERY_SIZE", "100"))
-    
-    # Logging
-    LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO")
-    
-    @classmethod
-    def get_index_for_region(cls, region: str) -> str:
-        """Get index name for a specific region"""
-        region_map = {
-            "US": "phish-us",
-            "EU": "phish-eu",
-            "ASIA": "phish-asia"
-        }
-        return region_map.get(region.upper(), cls.GLOBAL_INDEX)
+    def _parse_cors_origins(self) -> List[str]:
+        """Parse CORS origins from environment"""
+        origins_str = os.getenv('CORS_ORIGINS', '*')
+        if origins_str == '*':
+            return ['*']
+        return [o.strip() for o in origins_str.split(',')]
 
 
-settings = Settings()
-
+# Global configuration instances
+es_config = ElasticsearchConfig()
+api_config = APIConfig()

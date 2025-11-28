@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Demonstrate Fault Tolerance with Elastic Cloud (3-node cluster)
+Demonstrate Fault Tolerance with Elastic Cloud (2-node cluster)
 Since we can't stop nodes directly, we'll demonstrate:
 1. Replication ensures data availability
 2. Cluster continues operating with reduced capacity
@@ -18,7 +18,7 @@ import requests
 # Add backend to path
 sys.path.insert(0, str(Path(__file__).parent.parent / 'backend'))
 
-from config_cloud import es_config
+from config import es_config
 from elasticsearch import Elasticsearch
 
 
