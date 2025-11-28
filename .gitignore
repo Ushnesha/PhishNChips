@@ -59,5 +59,3 @@ node_modules/
 # Generated data
 *.ndjson
 data/
-
-scripts/data_1m.json
