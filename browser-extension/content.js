@@ -1,8 +1,3 @@
-/**
- * PhishNChips Browser Extension - Content Script
- * Runs in the context of web pages to collect additional signals
- */
-
 // Monitor for suspicious behaviors on the page
 (function() {
   'use strict';

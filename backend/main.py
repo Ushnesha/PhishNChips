@@ -1,7 +1,3 @@
-"""
-Cloud-ready FastAPI backend for PhishNChips
-Supports both local Docker and cloud Elasticsearch deployments
-"""
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -270,8 +266,6 @@ def _create_default_model():
             metrics=['accuracy']
         )
         
-        # Initialize with random weights (will be replaced by training)
-        # For now, use heuristic initialization
         logger.info("Using default neural network model (not trained)")
         return model
         
@@ -291,7 +285,7 @@ def calculate_risk_score_ml(url: str) -> float:
     
     # Convert to feature vector
     feature_vector = _get_feature_vector(features)
-    feature_vector = feature_vector.reshape(1, -1)  # Reshape for model input (1, 27)
+    feature_vector = feature_vector.reshape(1, -1)
     
     # Try to load and use TensorFlow/Keras model
     model = _load_ml_model()
@@ -303,7 +297,6 @@ def calculate_risk_score_ml(url: str) -> float:
             prediction = model.predict(feature_vector, verbose=0)
             risk_score = float(prediction[0][0])
             
-            # Ensure score is in [0, 1] range
             risk_score = max(0.0, min(1.0, risk_score))
             
             logger.debug(f"Neural network predicted risk_score: {risk_score:.3f}")
@@ -311,9 +304,7 @@ def calculate_risk_score_ml(url: str) -> float:
             
         except Exception as e:
             logger.warning(f"Neural network prediction failed: {e}, falling back to weighted linear")
-            # Fall through to weighted linear model
-    
-    # Fallback: Weighted Linear Model (if TensorFlow not available or model fails)
+
     logger.debug("Using fallback weighted linear model")
     
     weights = np.array([
@@ -343,7 +334,6 @@ def check_url_exists(url: str) -> Optional[Dict]:
     Returns existing document if found, None otherwise
     """
     try:
-        # Try exact match first (case-sensitive)
         try:
             response = es_client.search(
                 index="phish-global",
@@ -359,14 +349,12 @@ def check_url_exists(url: str) -> Optional[Dict]:
             hits = response['hits']['hits']
             if hits:
                 existing_doc = hits[0]['_source']
-                # Verify exact match (in case of case-insensitive match)
                 if existing_doc.get('url') == url:
                     logger.info(f"URL already exists in ES: {url[:50]}... (risk_score: {existing_doc.get('risk_score')})")
                     return existing_doc
         except Exception as e:
             logger.debug(f"Exact match search failed: {e}")
         
-        # Fallback: try case-insensitive match
         try:
             response = es_client.search(
                 index="phish-global",
@@ -379,7 +367,7 @@ def check_url_exists(url: str) -> Optional[Dict]:
                         "minimum_should_match": 1
                     }
                 },
-                size=10,  # Get more results to find exact match
+                size=10, 
                 _source=["url", "risk_score", "region", "timestamp"]
             )
             
@@ -393,7 +381,6 @@ def check_url_exists(url: str) -> Optional[Dict]:
         except Exception as e:
             logger.debug(f"Case-insensitive search failed: {e}")
         
-        # If not found in global, search regional indices
         for region in ['us', 'eu', 'asia']:
             try:
                 response = es_client.search(
@@ -533,13 +520,6 @@ async def report_phishing(report: PhishingReport):
 
 @app.post("/report/bulk", status_code=201)
 async def report_phishing_bulk(bulk_reports: BulkPhishingReports):
-    """
-    High-performance bulk endpoint for submitting multiple phishing reports.
-    Optimized for throughput: >1000 reports/sec (single client), >5000 reports/sec (multi-client)
-    
-    Uses Elasticsearch bulk API for maximum performance.
-    Set skip_duplicate_check=True for maximum throughput (skips URL existence checks).
-    """
     try:
         if len(bulk_reports.reports) == 0:
             raise HTTPException(status_code=400, detail="No reports provided")
@@ -552,7 +532,6 @@ async def report_phishing_bulk(bulk_reports: BulkPhishingReports):
         
         # Prepare documents in parallel (CPU-bound operations)
         def prepare_document(report: PhishingReport) -> tuple:
-            """Prepare document for indexing"""
             try:
                 # Set timestamp if not provided
                 if not report.timestamp:
@@ -607,8 +586,6 @@ async def report_phishing_bulk(bulk_reports: BulkPhishingReports):
                 "errors": errors
             }
         
-        # Build bulk actions for Elasticsearch bulk API
-        # Each document is indexed to both regional and global indices
         bulk_actions = []
         for doc, index_name, url in prepared_docs:
             # Regional index
@@ -622,15 +599,13 @@ async def report_phishing_bulk(bulk_reports: BulkPhishingReports):
                 "_source": doc
             })
         
-        # Execute bulk indexing using Elasticsearch bulk API
-        # This is much faster than individual index() calls
         def execute_bulk():
             """Execute bulk indexing (runs in thread pool)"""
             try:
                 success_count, failed_items = bulk(
                     es_client,
                     bulk_actions,
-                    chunk_size=1000,  # Process in chunks of 1000
+                    chunk_size=1000,  
                     request_timeout=120,
                     max_retries=3,
                     raise_on_error=False
@@ -640,11 +615,8 @@ async def report_phishing_bulk(bulk_reports: BulkPhishingReports):
                 logger.error(f"Bulk indexing error: {e}")
                 return 0, []
         
-        # Execute bulk operation asynchronously
         success_count, failed_items = await asyncio.to_thread(execute_bulk)
         
-        # Calculate statistics
-        # Each document is indexed twice (regional + global), so divide by 2
         documents_indexed = success_count // 2
         failed_count = len(failed_items) // 2 if failed_items else 0
         
@@ -662,10 +634,10 @@ async def report_phishing_bulk(bulk_reports: BulkPhishingReports):
             "successful": documents_indexed,
             "failed": failed_count + len(errors),
             "new_urls": documents_indexed,
-            "existing_urls": 0,  # Not tracked when skip_duplicate_check is used
+            "existing_urls": 0,  
             "throughput_reports_per_sec": round(throughput, 2),
             "elapsed_seconds": round(elapsed_time, 3),
-            "errors": errors[:10] if errors else []  # Return first 10 errors
+            "errors": errors[:10] if errors else []  
         }
         
     except HTTPException:
@@ -696,14 +668,12 @@ async def search_reports(
         if region:
             must_clauses.append({"term": {"region": region.upper()}})
         
-        # Add URL search if q parameter is provided
         if q:
-            # Try exact match first (for keyword field)
             url_query = {
                 "bool": {
                     "should": [
-                        {"term": {"url": q}},  # Exact match on keyword field
-                        {"match": {"url": q}}  # Text match fallback
+                        {"term": {"url": q}}, 
+                        {"match": {"url": q}}  
                     ],
                     "minimum_should_match": 1
                 }
@@ -764,7 +734,6 @@ async def search_reports(
 async def get_statistics():
     """Get aggregate statistics"""
     try:
-        # Get counts per region
         stats = {
             "regions": {},
             "total": 0,
@@ -780,7 +749,6 @@ async def get_statistics():
             except es_exceptions.NotFoundError:
                 stats['regions'][region.upper()] = 0
         
-        # Get risk score distribution
         agg_result = es_client.search(
             index='phish-*',
             size=0,
@@ -839,7 +807,6 @@ async def cluster_health():
     except Exception as e:
         logger.error(f"Cluster health error: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to get cluster health: {str(e)}")
-
 
 if __name__ == "__main__":
     import uvicorn

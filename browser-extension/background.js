@@ -1,8 +1,3 @@
-/**
- * PhishNChips Browser Extension - Background Service Worker
- * Handles URL analysis and reporting to the distributed backend
- */
-
 const API_ENDPOINT = 'http://localhost:8000';
 const THREAT_THRESHOLD = 0.7;
 
@@ -124,17 +119,14 @@ function calculateRiskScore(url) {
 /**
  * Determine geographic region (simplified for demo)
  */
-function getRegion() {
-  // In a real implementation, this would use geolocation API
-  // For demo purposes, we'll randomly assign or use a config
+function getRegion() {g
   const regions = ['US', 'EU', 'ASIA'];
   const storedRegion = localStorage.getItem('phishnchips_region');
   
   if (storedRegion) {
     return storedRegion;
   }
-  
-  // Default to US for demo
+
   return 'US';
 }
 
@@ -202,7 +194,6 @@ async function reportThreat(url, riskScore, metadata = {}) {
       console.error('Error storing pending report:', storageError);
     }
     
-    // Re-throw error so caller knows it failed
     throw error;
   }
 }
@@ -211,7 +202,6 @@ async function reportThreat(url, riskScore, metadata = {}) {
  * Analyze URL when navigation completes
  */
 chrome.webNavigation.onCompleted.addListener(async (details) => {
-  // Only analyze main frame (not iframes)
   if (details.frameId !== 0) {
     return;
   }
@@ -247,7 +237,6 @@ chrome.webNavigation.onCompleted.addListener(async (details) => {
   if (riskScore >= THREAT_THRESHOLD) {
     await reportThreat(url, riskScore, { features, autoDetected: true });
     
-    // Show notification
     chrome.notifications.create({
       type: 'basic',
       iconUrl: 'icons/icon48.png',
@@ -282,12 +271,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       console.log('Risk score calculated:', riskScore);
       const response = { riskScore, features };
       sendResponse(response);
-      return true; // Indicate we will send a response
+      return true; 
     } else if (message.action === 'reportUrl') {
       reportThreat(message.url, message.riskScore, { manualReport: true })
         .then(result => sendResponse({ success: true, result }))
         .catch(error => sendResponse({ success: false, error: error.message }));
-      return true; // Keep channel open for async response
+      return true; 
     } else if (message.action === 'getStats') {
       chrome.storage.local.get(['pendingReports']).then(data => {
         sendResponse({

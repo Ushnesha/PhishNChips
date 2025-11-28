@@ -1,7 +1,3 @@
-/**
- * PhishNChips Browser Extension - Popup Script
- */
-
 let currentUrl = '';
 let currentAnalysis = null;
 
@@ -36,7 +32,6 @@ async function loadCurrentTab() {
       displayAnalysis();
     } else {
       // Perform new analysis
-      // Try background script first, but with immediate fallback
       const timeoutId = setTimeout(() => {
         // Timeout fallback - use local calculation
         console.warn('Background script timeout, using local calculation');
@@ -59,7 +54,7 @@ async function loadCurrentTab() {
           // Check for Chrome extension errors
           if (chrome.runtime.lastError) {
             console.warn('Background script error:', chrome.runtime.lastError.message);
-            // Fallback to local calculation
+           
             const localScore = calculateRiskScoreLocal(currentUrl);
             currentAnalysis = {
               url: currentUrl,
@@ -72,7 +67,6 @@ async function loadCurrentTab() {
           }
           
           if (response && response.riskScore !== undefined) {
-            // Success - use background script result
             currentAnalysis = {
               url: currentUrl,
               riskScore: response.riskScore,
