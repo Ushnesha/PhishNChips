@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""
-Setup Elasticsearch indices and templates for PhishNChips
-Supports both local and cloud Elasticsearch deployments
-"""
+
 import os
 import json
 import time
@@ -23,7 +20,7 @@ def get_es_client():
     print(f"Deployment type: {deployment_type}")
     
     if deployment_type == 'cloud' or cloud_id:
-        # Cloud deployment
+        
         print(f"Connecting to Elastic Cloud...")
         api_key = os.getenv('ELASTIC_API_KEY')
         user = os.getenv('ELASTIC_USER', 'elastic')
@@ -50,7 +47,6 @@ def get_es_client():
         
         return Elasticsearch(**client_args)
     else:
-        # Local deployment
         print("Connecting to local Elasticsearch...")
         hosts = os.getenv('ELASTICSEARCH_HOSTS', 'http://localhost:9200').split(',')
         print(f"Hosts: {', '.join(hosts)}")
@@ -87,19 +83,15 @@ def create_index_template(es_client: Elasticsearch, template_file: str):
     print(f"\nCreating index template from {template_file}...")
     
     try:
-        # Resolve template file path
         if not Path(template_file).exists():
-            # Try relative to script location
             script_dir = Path(__file__).parent
             template_file = script_dir.parent / 'config' / 'elasticsearch_template.json'
         
         with open(template_file, 'r') as f:
             template = json.load(f)
         
-        # Extract template name
         template_name = "phishnchips-template"
         
-        # Create or update template
         es_client.indices.put_index_template(
             name=template_name,
             body=template
@@ -117,12 +109,10 @@ def create_index_template(es_client: Elasticsearch, template_file: str):
 
 
 def setup_indices(es_client: Elasticsearch):
-    """Setup all PhishNChips indices"""
     print("\n" + "="*70)
     print("Creating PhishNChips Indices")
     print("="*70 + "\n")
     
-    # Indices to create
     indices = [
         'phish-us',
         'phish-eu',
@@ -132,12 +122,10 @@ def setup_indices(es_client: Elasticsearch):
     
     for index in indices:
         try:
-            # Check if index exists
             if es_client.indices.exists(index=index):
-                print(f"  ℹ Index '{index}' already exists")
+                print(f"Index '{index}' already exists")
                 continue
             
-            # Create index (will use template settings if template exists)
             es_client.indices.create(
                 index=index,
                 body={
@@ -214,10 +202,8 @@ def main():
     print()
     
     try:
-        # Get Elasticsearch client (auto-detects local vs cloud)
         es_client = get_es_client()
         
-        # Wait for Elasticsearch to be ready
         if not args.skip_wait:
             if not wait_for_elasticsearch(es_client):
                 print("\nFailed to connect to Elasticsearch.")
@@ -226,13 +212,10 @@ def main():
                 print("   - For cloud: Check your .env file has correct credentials")
                 return 1
         
-        # Create index template
         create_index_template(es_client, args.template)
         
-        # Setup indices
         setup_indices(es_client)
         
-        # Verify setup
         verify_cluster_setup(es_client)
         
         print("\n" + "="*70)

@@ -1,14 +1,5 @@
 #!/usr/bin/env python3
-"""
-Measure Data Availability During Failure
-Calculates the percentage of time data remains queryable under node failures.
 
-Targets:
-- > 99.9% availability with 1 node failure
-- > 95% availability with 2 nodes failure
-
-This validates DDS fault tolerance capabilities.
-"""
 import requests
 import time
 import json
@@ -32,14 +23,7 @@ class DataAvailabilityMeasurer:
     def __init__(self, api_url: str = "http://localhost:8000", 
                  query_interval: float = 0.5,
                  test_duration: int = 300):
-        """
-        Initialize data availability measurer
-        
-        Args:
-            api_url: API endpoint URL
-            query_interval: Time between queries (seconds)
-            test_duration: Total test duration (seconds)
-        """
+
         self.api_url = api_url
         self.query_interval = query_interval
         self.test_duration = test_duration
@@ -55,27 +39,20 @@ class DataAvailabilityMeasurer:
             self.es_client = Elasticsearch(**client_args)
             if not self.es_client.ping():
                 raise Exception("Cannot connect to Elasticsearch")
-            print(f"✓ Connected to Elasticsearch")
+            print(f"Connected to Elasticsearch")
         except Exception as e:
-            print(f"⚠ Warning: Could not connect to Elasticsearch directly: {e}")
-            print("  Will use API endpoint for queries")
+            print(f"Warning: Could not connect to Elasticsearch directly: {e}")
+            print("Will use API endpoint for queries")
     
     def check_data_availability(self) -> Tuple[bool, float, str]:
-        """
-        Check if data is queryable
-        
-        Returns:
-            (success, latency_ms, error_message)
-        """
         start_time = time.time()
         
-        # Try multiple query types to ensure data is truly available
         queries = [
-            # Query 1: Count documents
+          
             self._query_count,
-            # Query 2: Search recent documents
+           
             self._query_search,
-            # Query 3: Aggregation query
+            
             self._query_aggregation
         ]
         
@@ -200,11 +177,7 @@ class DataAvailabilityMeasurer:
             return []
     
     def simulate_node_failure_cloud(self, num_nodes: int = 1) -> bool:
-        """
-        Simulate node failure for ES Cloud using allocation exclude
         
-        Note: This doesn't actually stop nodes, but excludes them from allocation
-        """
         try:
             if not self.es_client:
                 return False
@@ -254,7 +227,7 @@ class DataAvailabilityMeasurer:
             )
             
             print("Restored node allocation")
-            time.sleep(10)  # Wait for reallocation
+            time.sleep(10) 
             return True
         except Exception as e:
             print(f"Error restoring nodes: {e}")
@@ -275,7 +248,6 @@ class DataAvailabilityMeasurer:
                     print(f"Warning: Failed to stop {node_name}: {result.stderr}")
                     return False
             
-            # Wait for cluster to detect failure
             print("Waiting for cluster to detect failure...")
             time.sleep(10)
             return True
@@ -297,7 +269,6 @@ class DataAvailabilityMeasurer:
                 if result.returncode != 0:
                     print(f"Warning: Failed to start {node_name}: {result.stderr}")
             
-            # Wait for cluster to recover
             print("Waiting for cluster to recover...")
             time.sleep(15)
             return True
@@ -308,23 +279,13 @@ class DataAvailabilityMeasurer:
     def measure_availability_during_failure(self, 
                                            num_failed_nodes: int = 1,
                                            failure_nodes: List[str] = None) -> Dict:
-        """
-        Measure data availability during node failure
         
-        Args:
-            num_failed_nodes: Number of nodes to fail (1 or 2)
-            failure_nodes: Specific node names to fail (for local Docker)
-        
-        Returns:
-            Dictionary with availability metrics
-        """
         print(f"\n{'='*80}")
         print(f"MEASURING DATA AVAILABILITY DURING {num_failed_nodes}-NODE FAILURE")
         print(f"{'='*80}")
         
         is_cloud = es_config.is_cloud()
         
-        # Baseline: Measure availability before failure
         print("\n[1] BASELINE MEASUREMENT (Before Failure)")
         print("-" * 80)
         baseline_queries = 20
@@ -348,7 +309,6 @@ class DataAvailabilityMeasurer:
         print(f"  Availability: {baseline_availability*100:.2f}%")
         print(f"  Average Latency: {baseline_avg_latency:.2f}ms")
         
-        # Simulate failure
         print(f"\n[2] SIMULATING {num_failed_nodes}-NODE FAILURE")
         print("-" * 80)
         
@@ -360,7 +320,6 @@ class DataAvailabilityMeasurer:
                 }
         else:
             if not failure_nodes:
-                # Get node names automatically
                 nodes = self.get_cluster_nodes()
                 if len(nodes) < num_failed_nodes:
                     return {
@@ -375,7 +334,6 @@ class DataAvailabilityMeasurer:
                     'availability': 0.0
                 }
         
-        # Measure availability during failure
         print(f"\n[3] MEASURING AVAILABILITY DURING FAILURE")
         print("-" * 80)
         print(f"Duration: {self.test_duration} seconds")
@@ -391,7 +349,7 @@ class DataAvailabilityMeasurer:
         errors = []
         
         last_print_time = time.time()
-        print_interval = 10  # Print status every 10 seconds
+        print_interval = 10 
         
         try:
             while time.time() - failure_start < self.test_duration:
@@ -406,7 +364,6 @@ class DataAvailabilityMeasurer:
                     if error:
                         errors.append(error)
                 
-                # Print progress
                 elapsed = time.time() - failure_start
                 if time.time() - last_print_time >= print_interval:
                     current_availability = successful_queries / total_queries if total_queries > 0 else 0
@@ -438,11 +395,11 @@ class DataAvailabilityMeasurer:
             if failure_nodes:
                 self.restore_nodes_local(failure_nodes)
         
-        # Wait for recovery
+     
         print("Waiting for cluster recovery...")
         time.sleep(15)
         
-        # Verify recovery
+       
         print("\n[5] VERIFYING RECOVERY")
         print("-" * 80)
         recovery_queries = 10
@@ -485,7 +442,6 @@ class DataAvailabilityMeasurer:
             )
         }
         
-        # Print summary
         print(f"\n{'='*80}")
         print(f"RESULTS - {num_failed_nodes}-NODE FAILURE")
         print(f"{'='*80}")
@@ -527,7 +483,7 @@ class DataAvailabilityMeasurer:
         print("\nWaiting 30 seconds before next scenario...")
         time.sleep(30)
         
-        # Scenario 2: 2-node failure (if cluster has enough nodes)
+        # Scenario 2: 2-node failure
         nodes = self.get_cluster_nodes()
         if len(nodes) >= 3:
             print("\n" + "="*80)

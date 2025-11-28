@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""
-PhishNChips Scalability Testing
-Tests horizontal scalability by adding nodes and measuring performance improvements
-"""
+
 import requests
 import time
 import subprocess
@@ -85,7 +82,6 @@ class ScalabilityTester:
         return successes, failures, elapsed, throughput
     
     def query_performance_test(self, iterations: int = 100):
-        """Test query performance"""
         latencies = []
         successes = 0
         
@@ -122,14 +118,12 @@ class ScalabilityTester:
         print(f"\n{'='*60}")
         print(f"Testing Configuration: {config_name}")
         print(f"{'='*60}")
-        
-        # Get cluster stats
+ 
         stats = self.get_cluster_stats()
         nodes = stats.get('number_of_nodes', 0)
         print(f"Active Nodes: {nodes}")
         print(f"Cluster Status: {stats.get('status', 'unknown')}")
         
-        # Test ingestion throughput
         print(f"\n--- Ingestion Throughput Test ---")
         print(f"Sending {requests_count} requests sequentially...")
         success, fail, elapsed, throughput = self.submit_report_batch(requests_count)
@@ -140,7 +134,6 @@ class ScalabilityTester:
         print(f"  Time: {elapsed:.2f}s")
         print(f"  Throughput: {throughput:.2f} reports/sec")
         
-        # Test concurrent ingestion
         print(f"\n--- Concurrent Ingestion Test ---")
         concurrent_requests = 1000
         workers = 20
@@ -154,7 +147,6 @@ class ScalabilityTester:
         print(f"  Time: {c_elapsed:.2f}s")
         print(f"  Throughput: {c_throughput:.2f} reports/sec")
         
-        # Test query performance
         print(f"\n--- Query Performance Test ---")
         query_metrics = self.query_performance_test(iterations=100)
         
@@ -166,7 +158,6 @@ class ScalabilityTester:
             print(f"  P99 Latency: {query_metrics['p99']:.1f}ms")
             print(f"  Avg Latency: {query_metrics['avg']:.1f}ms")
         
-        # Store results
         result = {
             'config_name': config_name,
             'nodes': nodes,
@@ -185,13 +176,11 @@ class ScalabilityTester:
         return result
     
     def add_node(self, node_name: str, node_config: Dict) -> bool:
-        """Add a new node to the cluster (placeholder for actual implementation)"""
         print(f"Note: Adding nodes requires Docker Compose configuration updates")
         print(f"Please manually add node '{node_name}' and restart the cluster")
         return False
     
     def print_comparison(self):
-        """Print comparison of all test results"""
         print("\n" + "="*60)
         print("SCALABILITY TEST COMPARISON")
         print("="*60)
@@ -207,7 +196,6 @@ class ScalabilityTester:
             
             print(f"{config:<20} {nodes:<10} {throughput:>10.1f} r/s  {query_p95:>10.1f} ms")
         
-        # Calculate improvements
         if len(self.results) >= 2:
             baseline = self.results[0]
             final = self.results[-1]
@@ -225,7 +213,6 @@ class ScalabilityTester:
             print(f"  Throughput: {throughput_improvement:+.1f}%")
             print(f"  Query Latency: {latency_improvement:+.1f}%")
         
-        # Save results
         filename = f"scalability_results_{int(time.time())}.json"
         with open(filename, 'w') as f:
             json.dump(self.results, f, indent=2)

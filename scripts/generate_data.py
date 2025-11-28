@@ -110,11 +110,6 @@ def generate_moderate_url() -> tuple:
 
 def generate_report(region: str = None, include_risk_score: bool = False, use_ml_model: bool = False) -> Dict:
     """Generate a single phishing report
-    
-    Args:
-        region: Target region (US, EU, ASIA)
-        include_risk_score: If False, API will calculate risk_score
-        use_ml_model: If True, API will use ML model; if False, uses rule-based
     """
     if region is None:
         region = random.choice(REGIONS)
@@ -154,12 +149,10 @@ def generate_report(region: str = None, include_risk_score: bool = False, use_ml
         }
     }
     
-    # Only include risk_score if client is generating it (not ML mode)
     if include_risk_score:
         report['risk_score'] = risk_score
-    
-    # Set use_ml_model flag to tell API which scoring method to use
-    if not include_risk_score:  # Only set if API will calculate
+ 
+    if not include_risk_score:  
         report['use_ml_model'] = use_ml_model
     
     return report
@@ -176,7 +169,6 @@ def send_report(report: Dict, api_url: str) -> bool:
         if response.status_code == 201:
             return True
         else:
-            # Print error details for debugging
             try:
                 error_detail = response.json()
                 print(f"  API Error ({response.status_code}): {error_detail}")
@@ -193,12 +185,6 @@ def send_report(report: Dict, api_url: str) -> bool:
 
 def generate_batch(count: int, region: str = None, include_risk_score: bool = False, use_ml_model: bool = False) -> List[Dict]:
     """Generate a batch of reports
-    
-    Args:
-        count: Number of reports to generate
-        region: Target region
-        include_risk_score: If False, API will calculate risk_score
-        use_ml_model: If True, API uses ML model; if False, uses rule-based
     """
     reports = []
     for _ in range(count):
@@ -215,7 +201,7 @@ def save_to_file(reports: List[Dict], filename: str):
 
 
 def send_batch_bulk(reports: List[Dict], api_url: str, batch_size: int = 500):
-    """Send reports in bulk batches (much faster than one-by-one)"""
+    """Send reports in bulk batches """
     total = len(reports)
     success_count = 0
     fail_count = 0
@@ -305,11 +291,8 @@ def main():
     
     args = parser.parse_args()
     
-    # Determine scoring method
-    # When --ml-mode is used: API calculates using ML model
-    # When --ml-mode is NOT used: API calculates using rule-based
-    include_risk_score = False  # Always let API calculate (never send from client)
-    use_ml_model = args.ml_mode  # True if --ml-mode flag is set
+    include_risk_score = False 
+    use_ml_model = args.ml_mode 
     
     if args.ml_mode:
         mode_text = "ML mode (API will calculate risk_score using ML model)"

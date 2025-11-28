@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""
-Performance Monitoring Script
-Tracks and reports on cluster performance metrics during testing
-"""
+
 import sys
 import time
 import json
@@ -26,10 +23,6 @@ except ImportError as e:
 
 class PerformanceMonitor:
     def __init__(self, es_host: str = None):
-        """
-        Initialize PerformanceMonitor
-        If es_host is None, uses cloud/local config from config
-        """
         if es_host:
             self.es_client = Elasticsearch([f"http://{es_host}"])
             self.is_cloud = False
@@ -59,7 +52,6 @@ class PerformanceMonitor:
             'active_shards_percent': health['active_shards_percent_as_number']
         }
         
-        # Node stats
         node_stats = self.es_client.nodes.stats(metric=['indices', 'jvm', 'process'])
         
         # Aggregate node metrics
@@ -145,9 +137,9 @@ class PerformanceMonitor:
                     }
                 }
             },
-            # Multi-match query
+            
             {'query': {'match': {'url': 'login'}}, 'size': 100},
-            # Complex aggregation
+            
             {
                 'size': 0,
                 'aggs': {
@@ -164,7 +156,7 @@ class PerformanceMonitor:
         for query_body in test_queries:
             start = time.time()
             try:
-                # ES 8.x API: use body parameter for full query body
+                
                 self.es_client.search(index='phish-*', body=query_body)
                 latency = (time.time() - start) * 1000  # Convert to ms
                 latencies.append(latency)
@@ -267,7 +259,6 @@ class PerformanceMonitor:
             except Exception as e:
                 print(f"  Error collecting metrics: {e}")
             
-            # Wait for next interval
             elapsed = time.time() - start_time
             if elapsed < duration_seconds:
                 sleep_time = min(interval, duration_seconds - elapsed)

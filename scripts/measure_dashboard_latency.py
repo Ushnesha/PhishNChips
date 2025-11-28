@@ -1,14 +1,4 @@
 #!/usr/bin/env python3
-"""
-Measure Dashboard Update Latency
-Measures end-to-end delay from report submission to when it appears in queries.
-
-Targets:
-- < 3s total latency
-- < 1s refresh interval
-
-This validates near-real-time analytics capabilities.
-"""
 import requests
 import time
 import json
@@ -28,12 +18,6 @@ from config import es_config
 
 class DashboardLatencyMeasurer:
     def __init__(self, api_url: str = "http://localhost:8000"):
-        """
-        Initialize dashboard latency measurer
-        
-        Args:
-            api_url: API endpoint URL
-        """
         self.api_url = api_url
         self.es_client = None
         self.results = {
@@ -42,16 +26,15 @@ class DashboardLatencyMeasurer:
             'summary': {}
         }
         
-        # Initialize ES client
         try:
             client_args = es_config.get_client_args()
             self.es_client = Elasticsearch(**client_args)
             if not self.es_client.ping():
                 raise Exception("Cannot connect to Elasticsearch")
-            print(f"✓ Connected to Elasticsearch")
+            print(f"Connected to Elasticsearch")
         except Exception as e:
-            print(f"⚠ Warning: Could not connect to Elasticsearch directly: {e}")
-            print("  Will use API endpoint for queries")
+            print(f"Warning: Could not connect to Elasticsearch directly: {e}")
+            print("Will use API endpoint for queries")
     
     def check_refresh_interval(self) -> Optional[str]:
         """Check Elasticsearch refresh interval setting"""
@@ -59,13 +42,11 @@ class DashboardLatencyMeasurer:
             if not self.es_client:
                 return None
             
-            # Get refresh interval for phish-* indices
             settings = self.es_client.indices.get_settings(
                 index='phish-*',
                 name='index.refresh_interval'
             )
             
-            # Extract refresh interval (check first index)
             for index_name, index_settings in settings.items():
                 refresh_interval = index_settings.get('settings', {}).get('index', {}).get('refresh_interval', '1s')
                 return refresh_interval
@@ -76,12 +57,6 @@ class DashboardLatencyMeasurer:
             return None
     
     def submit_test_report(self, test_id: str) -> Tuple[bool, float, Dict]:
-        """
-        Submit a test report with unique identifier
-        
-        Returns:
-            (success, latency_ms, response_data)
-        """
         report = {
             'url': f'http://dashboard-latency-test-{test_id}.example.com',
             'region': 'US',
@@ -112,12 +87,6 @@ class DashboardLatencyMeasurer:
     
     def wait_for_document_es(self, test_id: str, max_wait: float = 5.0, 
                              check_interval: float = 0.1) -> Tuple[bool, float]:
-        """
-        Wait for document to appear in Elasticsearch
-        
-        Returns:
-            (found, latency_seconds)
-        """
         test_url = f'http://dashboard-latency-test-{test_id}.example.com'
         start_time = time.time()
         
@@ -156,12 +125,7 @@ class DashboardLatencyMeasurer:
     
     def wait_for_document_api(self, test_id: str, max_wait: float = 5.0,
                               check_interval: float = 0.1) -> Tuple[bool, float]:
-        """
-        Wait for document to appear via API search
         
-        Returns:
-            (found, latency_seconds)
-        """
         test_url = f'http://dashboard-latency-test-{test_id}.example.com'
         start_time = time.time()
         
@@ -184,12 +148,6 @@ class DashboardLatencyMeasurer:
         return (False, max_wait)
     
     def measure_single_latency(self, test_id: str) -> Dict:
-        """
-        Measure latency for a single report submission
-        
-        Returns:
-            Dictionary with latency measurements
-        """
         measurement = {
             'test_id': test_id,
             'submission_time': datetime.utcnow().isoformat()
@@ -207,7 +165,7 @@ class DashboardLatencyMeasurer:
         measurement['submit_latency_ms'] = submit_latency
         measurement['submit_success'] = True
         
-        # Step 2: Wait for document to appear in ES (if ES client available)
+        # Step 2: Wait for document to appear in ES 
         if self.es_client:
             print(f"  [Test {test_id}] Waiting for document in Elasticsearch...")
             es_found, es_latency = self.wait_for_document_es(test_id, max_wait=5.0)
@@ -240,16 +198,6 @@ class DashboardLatencyMeasurer:
     
     def measure_dashboard_latency(self, num_tests: int = 10, 
                                   delay_between_tests: float = 2.0) -> Dict:
-        """
-        Measure dashboard update latency multiple times
-        
-        Args:
-            num_tests: Number of test reports to submit
-            delay_between_tests: Delay between tests (seconds)
-        
-        Returns:
-            Dictionary with all measurements and statistics
-        """
         print(f"\n{'='*80}")
         print(f"MEASURING DASHBOARD UPDATE LATENCY")
         print(f"{'='*80}")
@@ -263,7 +211,6 @@ class DashboardLatencyMeasurer:
         refresh_interval = self.check_refresh_interval()
         if refresh_interval:
             print(f"Refresh Interval: {refresh_interval}")
-            # Parse refresh interval (e.g., "1s" -> 1.0)
             if refresh_interval.endswith('s'):
                 refresh_seconds = float(refresh_interval[:-1])
             elif refresh_interval.endswith('ms'):
@@ -273,9 +220,9 @@ class DashboardLatencyMeasurer:
             
             refresh_target_met = refresh_seconds <= 1.0
             print(f"Target: <= 1s")
-            print(f"Target Met: {'✓ YES' if refresh_target_met else '✗ NO'}")
+            print(f"Target Met: {'YES' if refresh_target_met else '✗ NO'}")
         else:
-            print("⚠ Could not determine refresh interval")
+            print("Could not determine refresh interval")
             refresh_seconds = None
             refresh_target_met = None
         
@@ -366,10 +313,10 @@ class DashboardLatencyMeasurer:
             print(f"  Average: {stats['api_searchable_latency']['avg_ms']:.0f}ms")
             print()
             print(f"Target: < 3s total latency")
-            print(f"Target Met: {'✓ YES' if target_met else '✗ NO'}")
+            print(f"Target Met: {'YES' if target_met else '✗ NO'}")
             
         else:
-            print("✗ All tests failed - cannot calculate statistics")
+            print("All tests failed - cannot calculate statistics")
             self.results['summary'] = {
                 'total_tests': num_tests,
                 'successful_tests': 0,

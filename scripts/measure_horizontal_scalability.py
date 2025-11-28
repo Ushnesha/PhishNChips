@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""
-Measure Horizontal Scalability by showing the performance gain with added nodes
-Target: ~50% throughput increase with 50% node increase
-"""
+
 import sys
 import time
 import json
@@ -14,7 +11,6 @@ import numpy as np
 import requests
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-# Add parent directory to path to import config
 sys.path.insert(0, str(Path(__file__).parent.parent / 'backend'))
 
 try:
@@ -156,7 +152,6 @@ class HorizontalScalabilityMeasurer:
         print(f"TESTING CONFIGURATION: {config_name}")
         print("=" * 80)
         
-        # Get cluster info
         cluster_info = self.get_cluster_info()
         actual_nodes = cluster_info.get('total_nodes', node_count)
         
@@ -186,7 +181,7 @@ class HorizontalScalabilityMeasurer:
         # Measure multi-client throughput
         print(f"\n[2] Multi-Client Throughput Test (5 clients)")
         multi_result = self.measure_throughput(
-            total_reports=test_reports * 2,  # More reports for multi-client
+            total_reports=test_reports * 2, 
             batch_size=1000,
             num_clients=5
         )
@@ -245,7 +240,7 @@ class HorizontalScalabilityMeasurer:
             
             if node_increase > 0:
                 print(f"  Performance Gain: {throughput_increase:.1f}% throughput ↑ with {node_increase:.1f}% node ↑")
-                if abs(efficiency - 100) < 20:  # Within 20% of ideal
+                if abs(efficiency - 100) < 20: 
                     print(f"  Status: PASS (near-linear scaling)")
                 else:
                     print(f"  Status: REVIEW (scaling efficiency: {efficiency:.1f}%)")
@@ -305,7 +300,6 @@ class HorizontalScalabilityMeasurer:
             print("Error: Cannot connect to Elasticsearch")
             return
         
-        # Get current cluster configuration
         cluster_info = self.get_cluster_info()
         current_nodes = cluster_info.get('total_nodes', 0)
         data_nodes = cluster_info.get('data_nodes', 0)
@@ -317,7 +311,6 @@ class HorizontalScalabilityMeasurer:
         print(f"  Primary Shards: {cluster_info.get('primary_shards', 'N/A')}")
         print(f"  Active Shards: {cluster_info.get('active_shards', 'N/A')}")
         
-        # Analyze shard distribution
         print("\n[1] SHARD DISTRIBUTION ANALYSIS")
         print("-" * 80)
         shard_analysis = self.analyze_shard_distribution()
@@ -337,7 +330,6 @@ class HorizontalScalabilityMeasurer:
             print("  - Each node processes its assigned shards independently")
             print("  - Adding nodes allows more shards to be allocated")
         
-        # Measure throughput
         print("\n[2] THROUGHPUT MEASUREMENT")
         print("-" * 80)
         result = self.test_configuration(
@@ -346,11 +338,9 @@ class HorizontalScalabilityMeasurer:
             test_reports=test_reports
         )
         
-        # Initialize variables for summary
         multi_throughput = 0
         throughput_per_node = 0
         
-        # Calculate throughput per node
         print("\n[3] THROUGHPUT PER NODE ANALYSIS")
         print("-" * 80)
         if result and data_nodes > 0:
@@ -370,8 +360,8 @@ class HorizontalScalabilityMeasurer:
             print("-" * 80)
             print("If we could add 50% more nodes (hypothetical):")
             
-            theoretical_nodes_3 = 3  # 2 * 1.5 = 3
-            theoretical_nodes_4 = 4  # 2 * 2 = 4
+            theoretical_nodes_3 = 3 
+            theoretical_nodes_4 = 4  
             
             theoretical_throughput_3 = throughput_per_node * theoretical_nodes_3
             theoretical_throughput_4 = throughput_per_node * theoretical_nodes_4
@@ -394,7 +384,6 @@ class HorizontalScalabilityMeasurer:
             print(f"  Scalability Efficiency: {(throughput_increase_4/node_increase_4)*100:.1f}%")
             print(f"  Status: {'PASS' if abs((throughput_increase_4/node_increase_4)*100 - 100) < 20 else 'REVIEW'}")
             
-            # Add to results
             self.results['scalability_analysis'] = {
                 'current_config': {
                     'nodes': data_nodes,
@@ -420,7 +409,6 @@ class HorizontalScalabilityMeasurer:
                 'shard_distribution': shard_analysis
             }
         
-        # Architecture demonstration
         print("\n[5] ARCHITECTURE SCALABILITY FEATURES")
         print("-" * 80)
         print("Design choices that enable horizontal scalability:")
@@ -430,7 +418,6 @@ class HorizontalScalabilityMeasurer:
         print("  4. Bulk API: Efficient batch processing reduces overhead")
         print("  5. Replica distribution: Replicas on different nodes enable parallel reads")
         
-        # Summary
         print("\n" + "=" * 80)
         print("SCALABILITY DEMONSTRATION SUMMARY")
         print("=" * 80)
@@ -488,9 +475,7 @@ def main():
         print(f"Error connecting to Elasticsearch: {e}")
         return
     
-    # Run scalability measurement
     measurer = HorizontalScalabilityMeasurer(api_url=args.api_url)
-    # Use the new method that works within 2-node constraint
     measurer.demonstrate_scalability_within_constraint(test_reports=args.test_reports)
     
     if args.output:

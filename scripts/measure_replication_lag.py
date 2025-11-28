@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""
-Measure replication lag in Elasticsearch
-Target: p50 < 100ms, p95 < 500ms
-"""
+
 import sys
 import time
 import json
@@ -65,7 +62,6 @@ class ReplicationLagMeasurer:
     
     def measure_single_replication(self, test_id: int) -> float:
         try:
-            # Creating a unique test document
             test_doc = {
                 'url': f'http://replication-test-{test_id}-{int(time.time() * 1000)}.example.com',
                 'risk_score': 0.5,
@@ -86,30 +82,22 @@ class ReplicationLagMeasurer:
             
             doc_id = result['_id']
             
-            # Check shard response - if successful_shards > 1, replication completed synchronously
             successful_shards = result.get('_shards', {}).get('successful', 1)
             total_shards = result.get('_shards', {}).get('total', 1)
             
-            # Replication lag = write time (since ES uses synchronous replication)
-            # The write operation waits for replica acknowledgment by default
             replication_lag = (write_end - write_start) * 1000
             
-            # Verify document exists on replica (using _get with preference)
             try:
-                # Try to get from replica to verify it's actually there
                 get_result = self.es.get(
                     index=self.index,
                     id=doc_id,
                     preference='_replica_first'
                 )
                 if not get_result.get('found'):
-                    # Document not found on replica - this shouldn't happen with sync replication
                     print(f"Warning: Document not found on replica after write")
             except Exception:
-                # Document might not be searchable yet (needs refresh), but it's replicated
                 pass
             
-            # Clean up test document
             try:
                 self.es.delete(index=self.index, id=doc_id, refresh='wait_for')
             except:
@@ -122,10 +110,6 @@ class ReplicationLagMeasurer:
             return -1
     
     def measure_using_refresh(self, test_id: int) -> float:
-        """
-        Measure actual replication lag by checking when document appears on replica shards
-        Uses document ID lookup (not search) to avoid refresh dependency
-        """
         try:
             # Create test document
             test_doc = {
@@ -137,12 +121,11 @@ class ReplicationLagMeasurer:
                 'test_id': test_id
             }
             
-            # Write to primary (synchronous replication - waits for replica acknowledgment)
             write_start = time.time()
             result = self.es.index(
                 index=self.index,
                 document=test_doc,
-                refresh=False  # Don't wait for refresh
+                refresh=False 
             )
             write_end = time.time()
             
@@ -150,22 +133,16 @@ class ReplicationLagMeasurer:
             primary_shard = result.get('_shards', {}).get('total', 1)
             successful_shards = result.get('_shards', {}).get('successful', 1)
             
-            # If successful_shards > 1, replication already completed synchronously
-            # The write operation waits for replica acknowledgment by default
             if successful_shards > 1:
-                # Replication completed synchronously - lag is just the write time
                 replication_lag = (write_end - write_start) * 1000
             else:
-                # Fallback: Poll replica shard to verify document exists
-                # Use _get API with preference to check replica
-                max_wait = 0.5  # Maximum 500ms to wait
-                check_interval = 0.001  # Check every 1ms
+                max_wait = 0.5 
+                check_interval = 0.001
                 start_check = time.time()
                 replica_found = False
                 
                 while (time.time() - start_check) < max_wait:
                     try:
-                        # Try to get document from replica preference
                         get_result = self.es.get(
                             index=self.index,
                             id=doc_id,
@@ -176,17 +153,13 @@ class ReplicationLagMeasurer:
                             replication_lag = (time.time() - write_start) * 1000
                             break
                     except Exception:
-                        # Document not found on replica yet, continue polling
                         pass
                     
                     time.sleep(check_interval)
                 
                 if not replica_found:
-                    # Replication should have happened synchronously, but verify
-                    # The lag is essentially the write time since ES uses sync replication
                     replication_lag = (write_end - write_start) * 1000
             
-            # Clean up
             try:
                 self.es.delete(index=self.index, id=doc_id, refresh='wait_for')
             except:
@@ -201,15 +174,9 @@ class ReplicationLagMeasurer:
             return -1
     
     def measure_using_shard_stats(self, test_id: int) -> float:
-        """
-        Measure replication lag by checking shard-level statistics
-        Most accurate method for Elasticsearch
-        """
         try:
-            # Get initial indexing stats
             initial_stats = self.es.indices.stats(index=self.index, level='shards')
             
-            # Create test document
             test_doc = {
                 'url': f'http://replication-test-{test_id}-{int(time.time() * 1000)}.example.com',
                 'risk_score': 0.5,
@@ -219,7 +186,6 @@ class ReplicationLagMeasurer:
                 'test_id': test_id
             }
             
-            # Write document
             write_start = time.time()
             result = self.es.index(
                 index=self.index,
@@ -230,9 +196,8 @@ class ReplicationLagMeasurer:
             
             doc_id = result['_id']
             
-            # Poll shard stats to see when replica indexing completes
-            max_wait = 1.0  # Maximum 1 second
-            check_interval = 0.01  # Check every 10ms
+            max_wait = 1.0  
+            check_interval = 0.01 
             start_poll = time.time()
             replica_indexed = False
             
@@ -240,14 +205,10 @@ class ReplicationLagMeasurer:
                 try:
                     stats = self.es.indices.stats(index=self.index, level='shards')
                     
-                    # Check if document count increased on replica shards
-                    # This is a simplified check - in production you'd track specific doc IDs
                     current_time = time.time()
                     
-                    # Force refresh and check if document is searchable
                     self.es.indices.refresh(index=self.index)
                     
-                    # Try to read from replica preference
                     search_result = self.es.search(
                         index=self.index,
                         query={'term': {'url.keyword': test_doc['url']}},
@@ -265,7 +226,6 @@ class ReplicationLagMeasurer:
                 
                 time.sleep(check_interval)
             
-            # Clean up
             try:
                 self.es.delete(index=self.index, id=doc_id, refresh='wait_for')
             except:
@@ -281,10 +241,6 @@ class ReplicationLagMeasurer:
             return -1
     
     def run_measurements(self, num_samples: int = 100, method: str = 'direct') -> Dict:
-        """
-        Run multiple replication lag measurements
-        Returns statistics including p50 and p95
-        """
         print(f"\n{'='*70}")
         print(f"REPLICATION LAG MEASUREMENT")
         print(f"{'='*70}")
@@ -303,7 +259,6 @@ class ReplicationLagMeasurer:
                 print(f"  Replica {i+1}: {replica}")
         print()
         
-        # Run measurements
         print(f"Running {num_samples} measurements...")
         successful_measurements = []
         failed_count = 0
@@ -323,7 +278,6 @@ class ReplicationLagMeasurer:
             else:
                 failed_count += 1
             
-            # Small delay between measurements
             time.sleep(0.05)
         
         if not successful_measurements:
@@ -333,7 +287,6 @@ class ReplicationLagMeasurer:
                 'error': 'No successful measurements'
             }
         
-        # Calculate statistics
         successful_measurements.sort()
         n = len(successful_measurements)
         
@@ -345,12 +298,10 @@ class ReplicationLagMeasurer:
         median = statistics.median(successful_measurements)
         min_lag = min(successful_measurements)
         max_lag = max(successful_measurements)
-        
-        # Check if targets are met
+ 
         p50_target_met = p50 < 100
         p95_target_met = p95 < 500
-        
-        # Print results
+  
         print(f"\n{'='*70}")
         print(f"RESULTS")
         print(f"{'='*70}")
@@ -410,7 +361,6 @@ def main():
         print("Elasticsearch not available")
         sys.exit(1)
     
-    # Connect to Elasticsearch
     print("Connecting to Elasticsearch...")
     es_client = Elasticsearch(**es_config.get_client_args())
     
@@ -419,18 +369,17 @@ def main():
         sys.exit(1)
     
     print(f"Connected to Elasticsearch ({'Cloud' if es_config.is_cloud() else 'Local'})")
-    
-    # Run measurements
+
     measurer = ReplicationLagMeasurer(es_client, args.index)
     results = measurer.run_measurements(args.samples, args.method)
     
-    # Save results
+
     if results.get('success'):
         with open(args.output, 'w') as f:
             json.dump(results, f, indent=2)
         print(f"Results saved to {args.output}")
     
-    # Exit with appropriate code
+
     if results.get('success') and results.get('targets_met', {}).get('p50') and results.get('targets_met', {}).get('p95'):
         sys.exit(0)
     else:

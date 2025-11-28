@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""
-PhishNChips Fault Tolerance Testing
-Tests cluster resilience and recovery under node failures
-"""
+
 import requests
 import time
 import subprocess
@@ -158,7 +155,6 @@ class FaultToleranceTester:
             if (i + 1) % 10 == 0:
                 print(f"  Progress: {i+1}/{iterations}")
         
-        # Test read latency
         read_latencies = []
         read_successes = 0
         
@@ -200,21 +196,18 @@ class FaultToleranceTester:
         """Test system behavior during node failure"""
         print(f"\n=== Testing Node Failure: {node_name} ===")
         
-        # Stop the node
         if not self.stop_node(node_name):
             print("Failed to stop node")
             return
         
-        # Wait a moment for failure to propagate
         time.sleep(5)
         
-        # Check cluster health
         health = self.get_cluster_health()
         print(f"Cluster Health After Failure: {health.get('status')}")
         print(f"Active Nodes: {health.get('number_of_nodes')}")
         print(f"Unassigned Shards: {health.get('unassigned_shards')}")
         
-        # Test operations during failure
+
         failure_start = time.time()
         write_successes = 0
         write_latencies = []
@@ -234,20 +227,18 @@ class FaultToleranceTester:
             'write_avg_latency': sum(write_latencies) / len(write_latencies) if write_latencies else 0,
             'cluster_status': health.get('status'),
             'active_nodes': health.get('number_of_nodes'),
-            'data_loss': False  # We'll assume no data loss if writes succeed
+            'data_loss': False
         }
         
         print(f"\n=== Failure Test Results ===")
         print(f"Write Success Rate: {failure_metrics['write_success_rate']*100:.1f}%")
         print(f"Average Write Latency: {failure_metrics['write_avg_latency']:.1f}ms")
         
-        # Restart the node
         print(f"\nRestarting node: {node_name}...")
         if not self.start_node(node_name):
             print("Failed to restart node")
             return
         
-        # Wait for recovery
         recovery_start = time.time()
         if self.wait_for_cluster_stable(timeout=120):
             recovery_time = time.time() - recovery_start
@@ -257,7 +248,6 @@ class FaultToleranceTester:
             print("Cluster did not stabilize within timeout")
             failure_metrics['recovery_time'] = None
         
-        # Check final health
         final_health = self.get_cluster_health()
         print(f"Final Cluster Health: {final_health.get('status')}")
         failure_metrics['recovered_status'] = final_health.get('status')
@@ -277,19 +267,16 @@ class FaultToleranceTester:
         print("PhishNChips Fault Tolerance Test Suite")
         print("=" * 60)
         
-        # Check initial cluster health
         if not self.check_api_availability():
             print("ERROR: API is not available. Please start the cluster first.")
             return
         
-        # Baseline performance
         baseline = self.test_baseline_performance(iterations=50)
         
-        # Test each node failure
         nodes = ['es-us-east', 'es-eu-central', 'es-asia-south']
         for node in nodes:
             self.test_node_failure(node, iterations=30)
-            # Wait between tests
+
             time.sleep(10)
         
         # Final summary

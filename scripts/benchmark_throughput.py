@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""
-Benchmark script to test indexing throughput
-Target: >1000 reports/sec (single client), >5000 reports/sec (multi-client)
-"""
+
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -333,10 +330,10 @@ def main():
             try:
                 response = session.get(f"{args.api_url}/health", timeout=10)
                 if response.status_code == 200:
-                    print("✓ API is reachable and healthy")
+                    print("API is reachable and healthy")
                     break
                 else:
-                    print(f"⚠ API health check returned HTTP {response.status_code}")
+                    print(f"API health check returned HTTP {response.status_code}")
                     if attempt < 2:
                         time.sleep(2)
                         continue
@@ -345,11 +342,11 @@ def main():
                         return
             except Exception as e:
                 if attempt < 2:
-                    print(f"  Connection attempt {attempt + 1} failed, retrying...")
+                    print(f"Connection attempt {attempt + 1} failed, retrying...")
                     time.sleep(2)
                 else:
-                    print(f"✗ Cannot connect to API at {args.api_url}: {e}")
-                    print("  Make sure the API is running: docker-compose up api-service")
+                    print(f"Cannot connect to API at {args.api_url}: {e}")
+                    print("Make sure the API is running: docker-compose up api-service")
                     return
     finally:
         session.close()
@@ -370,13 +367,6 @@ def main():
             args.clients,
             args.batch_size
         )
-    
-    # Save results
-    with open('throughput_benchmark_results.json', 'w') as f:
-        json.dump(results, f, indent=2)
-    
-    print("Results saved to throughput_benchmark_results.json")
-
 
 if __name__ == '__main__':
     main()

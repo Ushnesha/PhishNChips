@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""
-Generate 100k Phishing and Legitimate URLs with Pre-Calculated Risk Scores
-Distributed across regions: US (50%), EU (30%), Asia (20%)
-Sends directly to Elasticsearch via API
 
-IMPORTANT: All generated reports include risk_score (pre-calculated using logical criteria).
-The API will NOT recalculate risk_score - it uses the provided value directly.
-This ensures fast ingestion without risk score calculation overhead.
-"""
 import random
 import json
 import requests
@@ -269,13 +261,13 @@ def generate_report(url: str, risk_score: float, region: str) -> Dict:
     """Generate a phishing report document with complete input data (risk_score included)"""
     return {
         'url': url,
-        'risk_score': risk_score,  # Pre-calculated, ready for ES ingestion
+        'risk_score': risk_score, 
         'region': region,
         'timestamp': (datetime.now() - timedelta(
             days=random.randint(0, 30),
             hours=random.randint(0, 23),
             minutes=random.randint(0, 59)
-        )).isoformat() + 'Z',  # ISO format with Z
+        )).isoformat() + 'Z',  
         'source': 'bulk_generator_100k',
         'is_phishing': 1 if risk_score >= 0.7 else 0
     }
@@ -289,13 +281,11 @@ def send_batch_to_api(reports: List[Dict], api_url: str, batch_size: int = 100):
     for i in range(0, len(reports), batch_size):
         batch = reports[i:i + batch_size]
         
-        # Ensure all reports have risk_score (should already be calculated)
         for report in batch:
             if 'risk_score' not in report or report['risk_score'] is None:
-                # Fallback: calculate if somehow missing
+              
                 report['risk_score'] = calculate_risk_score(report['url'])
         
-        # Format for bulk endpoint: wrap in "reports" key
         bulk_payload = {"reports": batch}
         
         try:
@@ -422,7 +412,6 @@ def main():
         else:
             region = 'ASIA'
         
-        # Generate report with risk_score included (API will use this, not recalculate)
         report = generate_report(url, risk_score, region)
         # Ensure risk_score is present and not None
         assert report['risk_score'] is not None, f"Risk score missing for URL: {url}"
@@ -458,7 +447,6 @@ def main():
         for idx in missing_scores:
             reports[idx]['risk_score'] = calculate_risk_score(reports[idx]['url'])
     
-    # Shuffle to mix phishing and legitimate
     random.shuffle(reports)
     
     print(f"\nGenerated {len(reports):,} reports (all with pre-calculated risk_score)")

@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""
-Demonstrate Fault Tolerance with Elastic Cloud (2-node cluster)
-Since we can't stop nodes directly, we'll demonstrate:
-1. Replication ensures data availability
-2. Cluster continues operating with reduced capacity
-3. Shard allocation and recovery
-4. Zero data loss verification
-"""
+
 import sys
 import time
 import json
@@ -168,7 +161,6 @@ class CloudFaultToleranceDemo:
         return baseline_metrics
     
     def phase2_replication_analysis(self):
-        """Phase 2: Analyze replication and shard allocation"""
         self.print_header("PHASE 2: Replication & Shard Allocation Analysis")
         
         # Get shard allocation
@@ -234,8 +226,6 @@ class CloudFaultToleranceDemo:
         print(f"   Documents: {initial_docs:,}")
         print(f"   Status: {initial_health['status']}")
         
-        # Simulate by temporarily disabling allocation on one node
-        # (This is a safe operation that simulates node unavailability)
         nodes = self.get_nodes_info()
         if len(nodes) >= 2:
             target_node = nodes[1].get('name')

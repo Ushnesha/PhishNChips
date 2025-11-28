@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""
-Load pre-generated data from JSON file and send to Elasticsearch via API
-Useful for loading 1M records that were generated and saved to file
-"""
+
 import json
 import requests
 from pathlib import Path
@@ -57,7 +54,6 @@ def load_and_send(data_file: str, api_url: str, batch_size: int = 500, delay: fl
                 success += batch_new + batch_existing
                 failed += batch_failed
                 
-                # Progress update
                 if (i + batch_size) % 10000 == 0 or (i + batch_size) >= total:
                     elapsed = time.time() - start_time
                     rate = (i + batch_size) / elapsed if elapsed > 0 else 0
@@ -73,7 +69,6 @@ def load_and_send(data_file: str, api_url: str, batch_size: int = 500, delay: fl
             failed += len(batch)
             print(f"  Batch {i//batch_size + 1} error: {str(e)[:50]}")
         
-        # Delay between batches
         if delay > 0 and (i + batch_size) < total:
             time.sleep(delay)
     

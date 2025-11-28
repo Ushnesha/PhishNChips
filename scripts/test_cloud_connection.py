@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""
-Test connection to Elasticsearch (local or cloud)
-"""
+
 import os
 import sys
 from elasticsearch import Elasticsearch
@@ -26,13 +24,11 @@ def test_connection():
     print(f"Deployment Type: {deployment_type}")
     print()
     
-    # Build connection parameters
     try:
         if deployment_type == 'cloud' or cloud_id:
             print("Connecting to Elastic Cloud...")
             print(f"Cloud ID: {cloud_id[:30]}..." if cloud_id else "Not set")
             
-            # Get credentials
             api_key = os.getenv('ELASTIC_API_KEY')
             user = os.getenv('ELASTIC_USER', 'elastic')
             password = os.getenv('ELASTIC_PASSWORD')
@@ -41,7 +37,6 @@ def test_connection():
                 print("ERROR: ELASTIC_CLOUD_ID not set")
                 sys.exit(1)
             
-            # Build client args
             client_args = {
                 'cloud_id': cloud_id,
                 'request_timeout': 30
@@ -90,7 +85,6 @@ def test_connection():
         print(f"Elasticsearch version: {info['version']['number']}")
         print(f"Cluster name: {info['cluster_name']}")
         
-        # Get cluster health
         health = es.cluster.health()
         print(f"Cluster status: {health['status']}")
         print(f"Number of nodes: {health['number_of_nodes']}")
@@ -98,7 +92,6 @@ def test_connection():
         print(f"Relocating shards: {health['relocating_shards']}")
         print(f"Unassigned shards: {health['unassigned_shards']}")
         
-        # Get index information
         print()
         print("Checking indices...")
         print("-" * 70)
@@ -114,7 +107,6 @@ def test_connection():
         except Exception as e:
             print(f"No phish-* indices found: {e}")
         
-        # Test write operation
         print()
         print("Testing write operation...")
         print("-" * 70)
@@ -136,14 +128,12 @@ def test_connection():
             )
             print(f"Write successful (doc ID: {result['_id']})")
             
-            # Clean up
             es.delete(index=test_index, id=result['_id'])
             print(f"Delete successful")
             
         except Exception as e:
             print(f"Write/Delete failed: {e}")
         
-        # Success summary
         print()
         print("=" * 70)
         print("All tests passed! Elasticsearch is ready.")

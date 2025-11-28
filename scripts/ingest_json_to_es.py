@@ -108,7 +108,7 @@ def ingest_to_elasticsearch(reports: List[Dict], batch_size: int = 10000):
                           f"[{rate:.0f} docs/s]")
                 
             except Exception as e:
-                fail_count += len(batch) * 2  # *2 because we index to both regional and global
+                fail_count += len(batch) * 2  
                 print(f"  Batch {batch_num} error: {str(e)[:100]}")
         
         elapsed = time.time() - start_time

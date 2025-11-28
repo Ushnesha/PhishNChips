@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""
-Measure query latency in Elasticsearch
-Target: p50 < 100ms, p95 < 200ms, p99 < 500ms
-"""
+
 import sys
 import time
 import json
@@ -12,7 +9,7 @@ from typing import List, Dict
 from datetime import datetime
 import statistics
 
-# Add backend to path
+
 sys.path.insert(0, str(Path(__file__).parent.parent / 'backend'))
 
 try:
@@ -175,14 +172,10 @@ class QueryLatencyMeasurer:
         ]
     
     def measure_query_latency(self, query_def: Dict, num_samples: int = 50) -> Dict:
-        """
-        Measure latency for a specific query
-        Returns statistics including p50, p95, p99
-        """
+    
         query_name = query_def['name']
         latencies = []
         
-        # Build search body
         search_body = {
             'query': query_def['query'],
             'size': query_def.get('size', 10)
@@ -269,10 +262,9 @@ class QueryLatencyMeasurer:
         print(f"Target: p50 < 100ms, p95 < 200ms, p99 < 500ms")
         print(f"{'='*70}\n")
         
-        # Get test queries
         test_queries = self.get_test_queries()
         
-        # Filter queries if specified
+
         if query_filter:
             test_queries = [q for q in test_queries if any(f.lower() in q['name'].lower() for f in query_filter)]
         
@@ -317,7 +309,6 @@ class QueryLatencyMeasurer:
             
             print()
         
-        # Calculate overall statistics across all queries
         all_latencies = []
         for result in all_results:
             if result.get('success'):
@@ -426,7 +417,6 @@ def main():
             json.dump(results, f, indent=2)
         print(f"Results saved to {args.output}")
     
-    # Exit with appropriate code
     if results.get('success') and results.get('overall_targets_met', {}).get('p50') and \
        results.get('overall_targets_met', {}).get('p95') and results.get('overall_targets_met', {}).get('p99'):
         sys.exit(0)
