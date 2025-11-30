@@ -272,8 +272,20 @@ curl -X POST "$ENDPOINT/phish-global/_search" \
 
 **Commands**:
 ```bash
-cd scripts
-python3 benchmark_throughput.py --api-url http://localhost:8000 --total-reports 1000 --num-clients 10
+# using single client
+python3 scripts/benchmark_throughput.py \
+  --mode single \
+  --total 10000 \
+  --batch-size 1000 \
+  --api-url http://localhost:8000
+
+# For Multiple Clients (5)
+python3 scripts/benchmark_throughput.py \
+  --mode multi \
+  --total 50000 \
+  --clients 5 \
+  --batch-size 1000 \
+  --api-url http://localhost:8000
 ```
 
 **Show**: 
@@ -287,7 +299,7 @@ python3 benchmark_throughput.py --api-url http://localhost:8000 --total-reports 
 
 **Commands**:
 ```bash
-python3 performance_monitor.py --api-url http://localhost:8000 --duration 30
+python3 scripts/performance_monitor.py
 ```
 
 **Show**:
@@ -321,11 +333,17 @@ python3 fault_tolerance_demo_script.py --api-url http://localhost:8000
 # Show available measurement scripts
 ls -1 scripts/measure_*.py
 
-# Quick latency test
+# Query latency test
 python3 scripts/measure_query_latency.py --api-url http://localhost:8000 --queries 100
 
-# Show results
-cat query_latency_results.json | jq '.summary'
+# Replication Lag test
+python scripts/measure_replication_lag.py
+
+# Data Availability test
+python3 scripts/measure_data_availability.py --scenario all --duration 120
+
+# Dashboard Latency test
+python3 scripts/measure_dashboard_latency.py
 ```
 
 **Show**: 
