@@ -1,3 +1,8 @@
+/**
+ * PhishNChips Browser Extension - Background Service Worker
+ * Handles URL analysis and reporting to the distributed backend
+ */
+
 const API_ENDPOINT = 'http://localhost:8000';
 const THREAT_THRESHOLD = 0.7;
 
@@ -22,9 +27,9 @@ const SUSPICIOUS_PATTERNS = {
 const analyzedURLs = new Map();
 
 /**
- * Calculate risk score for a URL using heuristic analysis
+ * Calculate risk score locally using heuristic analysis (fallback)
  */
-function calculateRiskScore(url) {
+function calculateRiskScoreLocal(url) {
   try {
     const urlObj = new URL(url);
     let riskScore = 0.0;
@@ -109,24 +114,74 @@ function calculateRiskScore(url) {
     // Normalize risk score to be between 0 and 1
     riskScore = Math.min(riskScore, 1.0);
 
-    return { riskScore, features };
+    return { riskScore, features, source: 'local' };
   } catch (error) {
-    console.error('Error calculating risk score:', error);
-    return { riskScore: 0.0, features: {} };
+    console.error('Error calculating risk score locally:', error);
+    return { riskScore: 0.0, features: {}, source: 'local' };
   }
+}
+
+/**
+ * Calculate risk score using hybrid approach: try backend API first, fallback to local
+ * This allows using the ML model when available while maintaining offline capability
+ */
+async function calculateRiskScore(url) {
+  // Try backend API first (with timeout)
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 2000); // 2 second timeout
+    
+    const response = await fetch(
+      `${API_ENDPOINT}/analyze?url=${encodeURIComponent(url)}&use_ml=true`,
+      {
+        method: 'GET',
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+    
+    clearTimeout(timeoutId);
+    
+    if (response.ok) {
+      const data = await response.json();
+      console.log(`Risk score from backend (${data.method}):`, data.risk_score);
+      return {
+        riskScore: data.risk_score,
+        features: data.features || {},
+        source: `backend-${data.method}`
+      };
+    } else {
+      console.warn(`Backend API returned ${response.status}, falling back to local calculation`);
+    }
+  } catch (error) {
+    // Backend unavailable or timeout - use local calculation
+    if (error.name === 'AbortError') {
+      console.log('Backend API timeout, using local calculation');
+    } else {
+      console.log('Backend unavailable, using local calculation:', error.message);
+    }
+  }
+  
+  // Fallback to local calculation
+  return calculateRiskScoreLocal(url);
 }
 
 /**
  * Determine geographic region (simplified for demo)
  */
-function getRegion() {g
+function getRegion() {
+  // In a real implementation, this would use geolocation API
+  // For demo purposes, we'll randomly assign or use a config
   const regions = ['US', 'EU', 'ASIA'];
   const storedRegion = localStorage.getItem('phishnchips_region');
   
   if (storedRegion) {
     return storedRegion;
   }
-
+  
+  // Default to US for demo
   return 'US';
 }
 
@@ -194,6 +249,7 @@ async function reportThreat(url, riskScore, metadata = {}) {
       console.error('Error storing pending report:', storageError);
     }
     
+    // Re-throw error so caller knows it failed
     throw error;
   }
 }
@@ -202,6 +258,7 @@ async function reportThreat(url, riskScore, metadata = {}) {
  * Analyze URL when navigation completes
  */
 chrome.webNavigation.onCompleted.addListener(async (details) => {
+  // Only analyze main frame (not iframes)
   if (details.frameId !== 0) {
     return;
   }
@@ -219,32 +276,37 @@ chrome.webNavigation.onCompleted.addListener(async (details) => {
     return;
   }
 
-  // Analyze the URL
-  const { riskScore, features } = calculateRiskScore(url);
-  analyzedURLs.set(url, Date.now());
+  // Analyze the URL (async)
+  calculateRiskScore(url).then(({ riskScore, features }) => {
+    analyzedURLs.set(url, Date.now());
 
-  // Store analysis result
-  await chrome.storage.local.set({
-    [`analysis_${details.tabId}`]: {
-      url,
-      riskScore,
-      features,
-      timestamp: Date.now()
-    }
-  });
-
-  // Report if risk score exceeds threshold
-  if (riskScore >= THREAT_THRESHOLD) {
-    await reportThreat(url, riskScore, { features, autoDetected: true });
-    
-    chrome.notifications.create({
-      type: 'basic',
-      iconUrl: 'icons/icon48.png',
-      title: 'PhishNChips Alert',
-      message: `Suspicious website detected! Risk score: ${(riskScore * 100).toFixed(0)}%`,
-      priority: 2
+    // Store analysis result
+    chrome.storage.local.set({
+      [`analysis_${details.tabId}`]: {
+        url,
+        riskScore,
+        features,
+        timestamp: Date.now()
+      }
     });
-  }
+
+    // Report if risk score exceeds threshold
+    if (riskScore >= THREAT_THRESHOLD) {
+      reportThreat(url, riskScore, { features, autoDetected: true })
+        .catch(error => console.error('Error reporting threat:', error));
+      
+      // Show notification
+      chrome.notifications.create({
+        type: 'basic',
+        iconUrl: 'icons/icon48.png',
+        title: 'PhishNChips Alert',
+        message: `Suspicious website detected! Risk score: ${(riskScore * 100).toFixed(0)}%`,
+        priority: 2
+      });
+    }
+  }).catch(error => {
+    console.error('Error in URL analysis:', error);
+  });
 });
 
 /**
@@ -267,16 +329,22 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   try {
     if (message.action === 'analyzeUrl') {
       console.log('Analyzing URL:', message.url);
-      const { riskScore, features } = calculateRiskScore(message.url);
-      console.log('Risk score calculated:', riskScore);
-      const response = { riskScore, features };
-      sendResponse(response);
-      return true; 
+      // Use async calculateRiskScore
+      calculateRiskScore(message.url)
+        .then(({ riskScore, features, source }) => {
+          console.log(`Risk score calculated (${source}):`, riskScore);
+          sendResponse({ riskScore, features, source });
+        })
+        .catch(error => {
+          console.error('Error calculating risk score:', error);
+          sendResponse({ error: error.message });
+        });
+      return true; // Indicate we will send a response
     } else if (message.action === 'reportUrl') {
       reportThreat(message.url, message.riskScore, { manualReport: true })
         .then(result => sendResponse({ success: true, result }))
         .catch(error => sendResponse({ success: false, error: error.message }));
-      return true; 
+      return true; // Keep channel open for async response
     } else if (message.action === 'getStats') {
       chrome.storage.local.get(['pendingReports']).then(data => {
         sendResponse({

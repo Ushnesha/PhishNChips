@@ -38,6 +38,9 @@ wheels/
 # Elasticsearch data
 es-*-data/
 
+# Generated data
+scripts/data_1m.json
+
 # Docker
 .docker/
 

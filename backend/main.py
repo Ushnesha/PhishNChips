@@ -442,6 +442,60 @@ async def health_check():
         raise HTTPException(status_code=503, detail=f"Service unhealthy: {str(e)}")
 
 
+@app.get("/analyze")
+async def analyze_url(url: str = Query(..., description="URL to analyze"), use_ml: bool = Query(True, description="Use ML model for scoring")):
+    """
+    Analyze a URL and return risk score without storing it.
+    This endpoint is used by the browser extension for real-time analysis.
+    """
+    try:
+        # Extract features
+        features = extract_url_features(url)
+        
+        # Calculate risk score
+        if use_ml:
+            risk_score = calculate_risk_score_ml(url)
+            method = "ml"
+        else:
+            risk_score = calculate_risk_score(url)
+            method = "rule-based"
+        
+        # Convert features to a format compatible with the extension
+        # Map backend feature names to extension feature names
+        extension_features = {
+            'hasHTTPS': bool(features.get('has_https', 0)),
+            'isIPAddress': bool(features.get('has_ip_address', 0)),
+            'hasSuspiciousKeyword': bool(
+                features.get('has_login', 0) or
+                features.get('has_verify', 0) or
+                features.get('has_account', 0) or
+                features.get('has_update', 0) or
+                features.get('has_confirm', 0) or
+                features.get('has_secure', 0) or
+                features.get('has_banking', 0) or
+                features.get('has_suspended', 0) or
+                features.get('has_urgent', 0)
+            ),
+            'hasSuspiciousTLD': bool(features.get('suspicious_tld', 0)),
+            'hasExcessiveSubdomains': bool(features.get('subdomain_count', 0) > 3),
+            'isUrlShortener': False,  # Not in backend features, will be checked locally if needed
+            'hasAtSymbol': '@' in url,
+            'hasUnusualPort': False,  # Will be checked from URL parsing
+            'domainLength': int(features.get('domain_length', 0))
+        }
+        
+        return {
+            "url": url,
+            "risk_score": risk_score,
+            "features": extension_features,
+            "method": method,
+            "timestamp": datetime.utcnow().isoformat()
+        }
+    except Exception as e:
+        logger.error(f"Error analyzing URL: {e}")
+        raise HTTPException(status_code=500, detail=f"Error analyzing URL: {str(e)}")
+
+
 @app.post("/report", status_code=201)
 async def report_phishing(report: PhishingReport):
     """Submit a phishing report (checks ES first, calculates risk_score if not provided and URL is new)"""
