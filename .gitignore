@@ -65,4 +65,4 @@ node_modules/
 data/
 
 # Documentation files
-*.md
+# *.md
