@@ -167,6 +167,14 @@ class CloudFaultToleranceDemo:
         allocation = self.get_shard_allocation()
         health = self.get_cluster_health()
         
+        # Convert ListApiResponse to list for JSON serialization
+        # Elasticsearch cat API returns ListApiResponse which needs to be converted to a list
+        try:
+            allocation_list = list(allocation) if allocation else []
+        except (TypeError, AttributeError):
+            # If it's already a list or dict, use it as is
+            allocation_list = allocation if isinstance(allocation, (list, dict)) else []
+        
         print(f"\nShard Allocation:")
         print(f"   Primary Shards: {health['active_primary_shards']}")
         print(f"   Replica Shards: {health['active_shards'] - health['active_primary_shards']}")
@@ -175,7 +183,7 @@ class CloudFaultToleranceDemo:
         
         # Analyze shard distribution
         node_shards = {}
-        for shard in allocation:
+        for shard in allocation_list:
             node = shard.get('node', 'unassigned')
             if node not in node_shards:
                 node_shards[node] = {'primary': 0, 'replica': 0}
@@ -202,7 +210,7 @@ class CloudFaultToleranceDemo:
         
         self.results['phases'].append({
             'phase': 'replication_analysis',
-            'shard_allocation': allocation,
+            'shard_allocation': allocation_list,
             'timestamp': datetime.utcnow().isoformat()
         })
     
@@ -237,7 +245,8 @@ class CloudFaultToleranceDemo:
                 current_settings = self.es.cluster.get_settings()
                 exclude_nodes = current_settings.get('persistent', {}).get('cluster', {}).get('routing', {}).get('allocation', {}).get('exclude', {}).get('_name', '')
                 
-                self.es.cluster.put_settings({
+                # Elasticsearch 8.x requires keyword arguments
+                self.es.cluster.put_settings(body={
                     'persistent': {
                         'cluster.routing.allocation.exclude._name': target_node
                     }
@@ -280,7 +289,7 @@ class CloudFaultToleranceDemo:
                 
                 # Restore node (simulate recovery)
                 print(f"\nSimulating Node Recovery...")
-                self.es.cluster.put_settings({
+                self.es.cluster.put_settings(body={
                     'persistent': {
                         'cluster.routing.allocation.exclude._name': ''
                     }
