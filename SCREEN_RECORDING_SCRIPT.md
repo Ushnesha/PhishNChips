@@ -161,7 +161,7 @@ curl "http://localhost:8000/analyze?url=https://paypal-verify-account.tk/login&u
 
 ---
 
-### **SECTION 4: Reporting Threat & ES Cloud Storage (3:00 - 4:00)**
+### **SECTION 4: ES Cloud Storage (3:00 - 4:00)**
 
 #### 3:00 - 3:15 | Report Threat Button
 **Screen**: Extension popup
@@ -196,12 +196,53 @@ curl "http://localhost:8000/analyze?url=https://paypal-verify-account.tk/login&u
 
 **Commands**:
 ```bash
-# Check if document exists
-curl "http://localhost:8000/search?url=https://paypal-verify-account.tk/login" | jq
+# Check if document exists in the global index
+curl -s -X POST "$ENDPOINT/phish-global/_search" \
+  -H "Authorization: ApiKey $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d "{
+    \"query\": {
+      \"term\": {
+        \"url\": \"$NEW_URL\"
+      }
+    },
+    \"size\": 1
+  }" | jq 'if .hits.total.value > 0 then .hits.hits[0]._source else "NOT FOUND" end'
 
-# Or check ES directly (if you have ES Cloud credentials)
-curl -X GET "https://YOUR_CLUSTER.es.us-central1.gcp.cloud.es.io:9243/phish-global/_search?q=url:*paypal*" \
-  -H "Authorization: ApiKey YOUR_API_KEY" | jq
+# Get cluster health
+curl -X GET "$ENDPOINT/_cluster/health?pretty" \
+  -H "Authorization: ApiKey $API_KEY"
+
+# Get node details
+curl -X GET "$ENDPOINT/_cat/nodes?v&h=name,ip,node.role,heap.percent,ram.percent,cpu" \
+  -H "Authorization: ApiKey $API_KEY"
+
+# Get indices details
+curl -X GET "$ENDPOINT/_cat/indices?v&h=index,health,status,pri,rep,docs.count,store.size" \
+  -H "Authorization: ApiKey $API_KEY"
+
+# Search US region
+curl -X GET "$ENDPOINT/phish-us/_search?size=10" \
+  -H "Authorization: ApiKey $API_KEY" | jq
+
+# Search EU region with high risk
+curl -X POST "$ENDPOINT/phish-global/_search" \
+  -H "Authorization: ApiKey $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": {
+      "bool": {
+        "must": [
+          {"term": {"region": "EU"}},
+          {"range": {"risk_score": {"gte": 0.7}}}
+        ]
+      }
+    },
+    "size": 10,
+    "sort": [{"risk_score": "desc"}, {"timestamp": "desc"}]
+  }' | jq
+
+
 ```
 
 **Kibana** (if available):
