@@ -15,7 +15,7 @@
 
 #### 0:00 - 0:15 | Show Project Structure
 **Screen**: File explorer showing project directory
-**Narration**: "This is the PhishNChips distributed phishing intelligence platform. It uses Elasticsearch Cloud, FastAPI backend, and a browser extension for real-time threat detection."
+**Narration**: "Welcome to PhishNChips, a comprehensive distributed phishing intelligence platform designed to detect and analyze suspicious URLs in real-time. This system leverages a multi-layered architecture consisting of three key components: Elasticsearch Cloud for distributed data storage and querying across multiple regions, a FastAPI-based backend service that provides RESTful APIs for risk analysis and threat reporting, and a browser extension that integrates seamlessly with users' web browsing experience to provide instant threat detection. The platform uses machine learning models trained on phishing patterns to calculate risk scores, while also maintaining fault tolerance and high availability through distributed database principles."
 
 **Commands to show**:
 ```bash
@@ -25,7 +25,7 @@ ls -la
 
 #### 0:15 - 0:30 | Docker Setup
 **Screen**: Terminal
-**Narration**: "First, let's check Docker is running and start the services using Docker Compose."
+**Narration**: "Before we begin, we need to ensure our development environment is properly configured. First, let's verify that Docker is installed and running on our system. Docker provides containerization capabilities that allow us to package our application and its dependencies into isolated containers, ensuring consistent behavior across different environments. We'll also check Docker Compose, which enables us to define and run multi-container Docker applications using a simple YAML configuration file. This makes it easy to orchestrate our services, including the API backend and any local services we might need."
 
 **Commands**:
 ```bash
@@ -36,7 +36,7 @@ docker-compose ps
 
 #### 0:30 - 0:45 | Start Docker Services
 **Screen**: Terminal showing docker-compose up
-**Narration**: "Starting the Elasticsearch cluster and API service. For cloud deployment, we only need the API service since Elasticsearch is hosted in the cloud."
+**Narration**: "Now we'll start our services using Docker Compose. In a production cloud deployment scenario, we're using Elasticsearch Cloud, which is a managed service hosted in the cloud, so we only need to start our API service container locally. The API service will connect to the cloud-hosted Elasticsearch cluster using secure API keys and endpoints. This demonstrates the distributed nature of our system, where the compute layer runs locally while the data layer is distributed across cloud regions. If you're running a local development setup with a local Elasticsearch instance, you would start all services together. Let's watch as the containers initialize and the API service establishes its connection to the cloud infrastructure."
 
 **Commands**:
 ```bash
@@ -54,7 +54,7 @@ docker-compose logs -f api-service
 
 #### 0:45 - 1:00 | Verify Services
 **Screen**: Terminal + Browser
-**Narration**: "Let's verify the API is running and check the health endpoint."
+**Narration**: "Once the services have started, it's important to verify that everything is functioning correctly. We'll check the health endpoint, which is a standard REST endpoint that returns the current status of our API service. This endpoint confirms that the service is running, can connect to Elasticsearch, and is ready to handle requests. Additionally, FastAPI automatically generates an interactive API documentation interface using Swagger UI, which we can access through the browser. This documentation allows us to explore all available endpoints, understand their parameters, and even test them directly from the web interface, making development and testing much more convenient."
 
 **Commands**:
 ```bash
@@ -67,21 +67,9 @@ curl http://localhost:8000/health | jq
 
 ### **SECTION 2: API Server & Risk Scoring (1:00 - 2:00)**
 
-#### 1:00 - 1:20 | Start API with Uvicorn (Alternative)
-**Screen**: Terminal
-**Narration**: "Alternatively, we can run the API directly with uvicorn for development. This shows the FastAPI application starting."
-
-**Commands**:
-```bash
-cd backend
-python3 -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
-```
-
-**Show**: Terminal output showing "Application startup complete" and "Uvicorn running on http://0.0.0.0:8000"
-
 #### 1:20 - 1:40 | Demonstrate Risk Score API
 **Screen**: Browser (Swagger UI) or Terminal
-**Narration**: "The API has an /analyze endpoint that calculates risk scores using our ML model. Let's test it with a suspicious URL."
+**Narration**: "The core functionality of our platform is the risk analysis endpoint, which evaluates URLs and calculates a risk score. This endpoint accepts a URL as input and uses our trained machine learning model to analyze various features of the URL, such as its domain structure, presence of suspicious keywords, use of URL shorteners, HTTPS status, and many other indicators. The ML model has been trained on a dataset of known phishing URLs and legitimate websites, allowing it to identify patterns that are characteristic of phishing attempts. When we pass the use_ml parameter as true, the system will use the neural network model to generate a more accurate risk assessment. Let's test this with a known suspicious URL that mimics a legitimate payment service, which should trigger a high risk score."
 
 **Browser Action**: 
 - Go to http://localhost:8000/docs
@@ -99,7 +87,7 @@ curl "http://localhost:8000/analyze?url=https://paypal-verify-account.tk/login&u
 
 #### 1:40 - 2:00 | Show API Response Details
 **Screen**: Browser/Terminal showing JSON response
-**Narration**: "The API returns a risk score between 0 and 1, along with extracted features. Notice it used the ML model for scoring. The score of 0.85 indicates this is highly suspicious."
+**Narration**: "The API response contains comprehensive information about the analyzed URL. The risk score is a normalized value between 0 and 1, where 0 represents completely safe and 1 represents extremely dangerous. A score of 0.85 indicates that this URL is highly suspicious and likely a phishing attempt. The response also includes the method used for scoring - in this case, 'ml' indicates that our machine learning model was successfully used. Additionally, the response provides a detailed breakdown of all the features that were extracted and analyzed, such as whether the URL uses HTTPS, contains suspicious keywords like 'verify' or 'update', uses a suspicious top-level domain, or has other red flags. This transparency allows users and security analysts to understand why a particular URL was flagged, making the system not just accurate but also explainable."
 
 **Highlight**: 
 - `risk_score: 0.85`
@@ -112,7 +100,7 @@ curl "http://localhost:8000/analyze?url=https://paypal-verify-account.tk/login&u
 
 #### 2:00 - 2:15 | Load Extension
 **Screen**: Chrome browser
-**Narration**: "Now let's see the browser extension in action. The extension automatically analyzes URLs and can use the backend ML model when available."
+**Narration**: "Now let's explore the browser extension component, which brings real-time threat detection directly into the user's browsing experience. The extension is built using standard Chrome extension APIs and integrates seamlessly with the browser's navigation system. When loaded, it monitors all page navigations and automatically analyzes URLs as users browse the web. The extension implements a hybrid approach to risk analysis: it first attempts to use the backend API with the machine learning model for the most accurate assessment, but if the backend is unavailable or the request fails, it gracefully falls back to a local rule-based analysis. This ensures that users always receive protection, even when offline or when the backend service is temporarily unavailable. This design demonstrates fault tolerance at the client level."
 
 **Browser Actions**:
 1. Open Chrome
@@ -124,7 +112,7 @@ curl "http://localhost:8000/analyze?url=https://paypal-verify-account.tk/login&u
 
 #### 2:15 - 2:35 | Navigate to Suspicious Site
 **Screen**: Browser with extension active
-**Narration**: "When we navigate to a suspicious website, the extension automatically analyzes it using the hybrid approach - trying the backend API first, then falling back to local calculation."
+**Narration**: "As we navigate to a suspicious website, the extension's content script automatically detects the page load and triggers the analysis process. The extension makes an asynchronous request to our backend API, passing the current page URL for analysis. If the backend responds successfully, we receive a comprehensive risk assessment with the ML-calculated score. The extension then displays this information in a user-friendly popup interface. The popup shows a visual risk meter that provides immediate feedback about the threat level, color-coded status badges that quickly communicate whether the site is safe, requires caution, or is dangerous, and a detailed checklist of detected features that contributed to the risk score. This real-time analysis happens in the background without disrupting the user's browsing experience, providing protection without friction."
 
 **Browser Actions**:
 1. Navigate to: `https://paypal-verify-account.tk/login` (or use a test URL)
@@ -143,7 +131,7 @@ curl "http://localhost:8000/analyze?url=https://paypal-verify-account.tk/login&u
 
 #### 2:35 - 2:50 | Show Extension Features
 **Screen**: Extension popup
-**Narration**: "The extension shows detailed analysis including HTTPS status, suspicious keywords, TLD analysis, and more. The risk score is calculated in real-time."
+**Narration**: "The extension popup provides a comprehensive view of the security analysis. It displays the risk score as both a numerical percentage and a visual meter, making it easy for users to quickly assess the threat level. The detailed feature breakdown shows specific security indicators that were evaluated, such as whether the connection is secured with HTTPS, whether the domain contains suspicious keywords commonly used in phishing attacks, analysis of the top-level domain to identify potentially risky TLDs, detection of URL shorteners that can hide malicious destinations, and many other factors. Importantly, the extension also indicates the source of the analysis - whether it came from the backend ML model, the backend rule-based system, or the local fallback calculation. This transparency helps users understand the reliability of the assessment they're seeing."
 
 **Highlight**:
 - Risk percentage
@@ -152,7 +140,7 @@ curl "http://localhost:8000/analyze?url=https://paypal-verify-account.tk/login&u
 
 #### 2:50 - 3:00 | Manual Analysis
 **Screen**: Extension popup
-**Narration**: "Users can also manually analyze any URL by entering it in the extension popup."
+**Narration**: "Beyond automatic analysis during browsing, the extension also provides a manual analysis feature. Users can enter any URL they want to check, whether it's from an email, a message, or any other source. This is particularly useful for analyzing links before clicking them, which is a best practice for security. When a user enters a URL and clicks analyze, the extension performs the same comprehensive risk assessment, checking the URL against our ML model and feature extraction algorithms. This proactive approach empowers users to verify suspicious links before they potentially expose themselves to phishing attacks, turning the extension into both a reactive protection tool and a proactive security verification service."
 
 **Action**: 
 - Enter a different URL in the extension
@@ -165,7 +153,7 @@ curl "http://localhost:8000/analyze?url=https://paypal-verify-account.tk/login&u
 
 #### 3:00 - 3:15 | Report Threat Button
 **Screen**: Extension popup
-**Narration**: "When a user identifies a threat, they can click 'Report Threat' to submit it to our distributed backend."
+**Narration**: "One of the key features of our platform is the ability for users to contribute to the collective security intelligence by reporting threats they encounter. When a user identifies a suspicious or confirmed phishing URL, they can click the 'Report Threat' button in the extension popup. This action initiates a process that submits the URL, along with relevant metadata such as the current timestamp, user's geographic region, and browser information, to our distributed backend system. This crowdsourced approach to threat intelligence allows the platform to build a comprehensive database of known phishing URLs, which can then be used to protect other users. The reporting mechanism is designed to be quick and seamless, requiring just a single click from the user, while the backend handles all the complex processing and storage operations."
 
 **Browser Action**:
 1. Click "Report Threat" button
@@ -174,7 +162,7 @@ curl "http://localhost:8000/analyze?url=https://paypal-verify-account.tk/login&u
 
 #### 3:15 - 3:30 | API Processing
 **Screen**: Terminal (uvicorn logs) or Browser (Network tab)
-**Narration**: "The extension sends a POST request to the /report endpoint. The API checks if the URL already exists in Elasticsearch, calculates risk score if needed, and stores it in the cloud."
+**Narration**: "When the report is submitted, the extension sends a POST request to our /report API endpoint. The backend API performs several important operations to process this report efficiently. First, it checks whether this URL already exists in our Elasticsearch database to avoid duplicate entries and unnecessary processing. If the URL is new, the API calculates or retrieves the risk score using our ML model, ensuring that every reported threat has an associated risk assessment. The API then determines the appropriate regional index based on the user's geographic location - we maintain separate indices for different regions like US, EU, and ASIA to optimize query performance and comply with data residency requirements. Finally, the report is indexed into both the regional index and a global index, with all the metadata properly structured. The system also handles replication across multiple nodes to ensure data durability and availability, which is a critical aspect of distributed database systems."
 
 **Terminal**: Show uvicorn logs
 ```bash
@@ -192,7 +180,7 @@ curl "http://localhost:8000/analyze?url=https://paypal-verify-account.tk/login&u
 
 #### 3:30 - 3:45 | Elasticsearch Cloud Storage
 **Screen**: Terminal or Kibana
-**Narration**: "The report is stored in Elasticsearch Cloud across regional indices. Let's verify it was saved."
+**Narration**: "The reported threat is now stored in our Elasticsearch Cloud infrastructure, which provides a distributed, scalable, and highly available storage solution. Elasticsearch Cloud manages the underlying infrastructure, including node provisioning, cluster management, and automatic scaling, allowing us to focus on our application logic. The data is organized into regional indices that are distributed across multiple nodes and regions, providing both geographic distribution for performance and redundancy for fault tolerance. Each document is automatically replicated to multiple nodes based on our replication factor configuration, ensuring that data remains available even if individual nodes fail. Let's verify that our report was successfully saved by querying the Elasticsearch cluster. We can check the cluster health to see the status of all nodes, examine the indices to see document counts and storage sizes, and perform searches to retrieve our specific report. This demonstrates the distributed nature of our database system and how queries can be executed across multiple nodes in parallel for optimal performance."
 
 **Commands**:
 ```bash
@@ -252,7 +240,7 @@ curl -X POST "$ENDPOINT/phish-global/_search" \
 
 #### 3:45 - 4:00 | Show Document Structure
 **Screen**: Terminal/Kibana showing JSON document
-**Narration**: "Each report includes the URL, risk score, region, timestamp, user agent, and metadata. The data is replicated across nodes for fault tolerance."
+**Narration**: "Each document stored in Elasticsearch contains a rich set of information that enables comprehensive threat intelligence analysis. The document includes the reported URL itself, the calculated risk score which indicates the severity of the threat, the geographic region where the report originated, a precise timestamp of when the threat was reported, the user agent string which provides information about the browser and device used, and additional metadata that can include IP addresses, referrer information, and other contextual data. This structured data format allows for powerful querying capabilities - we can search by URL, filter by risk score thresholds, aggregate reports by region, analyze trends over time, and perform complex boolean queries that combine multiple criteria. The data is automatically replicated across multiple nodes in the cluster according to our replication configuration, typically with a replication factor that ensures each document exists on at least two nodes. This replication strategy provides fault tolerance, meaning that if one node fails, the data remains accessible from replica nodes, and the system can continue operating without data loss or service interruption."
 
 **Highlight**:
 - `_id`: Document ID
@@ -268,7 +256,7 @@ curl -X POST "$ENDPOINT/phish-global/_search" \
 
 #### 4:00 - 4:15 | Throughput Benchmark
 **Screen**: Terminal
-**Narration**: "Let's demonstrate system performance using our benchmark scripts. First, we'll test throughput with multiple concurrent requests."
+**Narration**: "Now let's evaluate the performance characteristics of our distributed system using our comprehensive benchmark suite. Performance testing is crucial for understanding how the system behaves under load and ensuring it can handle real-world usage patterns. We'll start by testing system throughput, which measures how many requests the system can process per second. This is a critical metric for distributed systems because it indicates the system's capacity to scale and handle concurrent users. Our benchmark script can run in two modes: single-client mode for baseline measurements, and multi-client mode that simulates multiple users making concurrent requests, which better represents real-world scenarios. The script measures not just the raw request rate, but also tracks success rates, error rates, and response latencies, giving us a complete picture of system performance. We'll run tests with different batch sizes and total request counts to see how the system performs under various load conditions."
 
 **Commands**:
 ```bash
@@ -295,7 +283,7 @@ python3 scripts/benchmark_throughput.py \
 
 #### 4:15 - 4:30 | Performance Monitor
 **Screen**: Terminal
-**Narration**: "The performance monitor tracks system metrics in real-time, showing cluster health, query latency, and throughput."
+**Narration**: "Our performance monitoring tool provides real-time visibility into the health and performance of our distributed system. This is essential for operational monitoring and troubleshooting in production environments. The monitor continuously polls the Elasticsearch cluster to gather metrics about cluster health status, which indicates whether all nodes are operational and the cluster is functioning normally. It tracks query latency metrics, including average response times and percentile breakdowns like p50, p95, and p99, which help us understand the distribution of response times and identify potential performance bottlenecks. The monitor also tracks request rates, showing how many queries are being processed per second, and monitors resource utilization such as CPU, memory, and disk usage across cluster nodes. This comprehensive monitoring enables proactive detection of issues before they impact users, and provides the data needed to make informed decisions about scaling and optimization. The metrics are displayed in a live dashboard format that updates in real-time, making it easy to observe system behavior during load tests or normal operation."
 
 **Commands**:
 ```bash
@@ -310,7 +298,7 @@ python3 scripts/performance_monitor.py
 
 #### 4:30 - 4:45 | Fault Tolerance Demo
 **Screen**: Terminal
-**Narration**: "Our fault tolerance demonstration shows how the system handles node failures while maintaining data availability and zero data loss."
+**Narration**: "Fault tolerance is one of the most critical aspects of distributed database systems, and our platform is designed to handle failures gracefully without losing data or interrupting service. Our fault tolerance demonstration script simulates various failure scenarios to prove that the system maintains data availability and integrity even when components fail. The demonstration runs through multiple phases: first, it establishes baseline metrics to understand normal system behavior, then it analyzes the replication configuration to verify that data is properly distributed across nodes. Next, it simulates a node failure scenario, which could represent hardware failures, network partitions, or other infrastructure issues. During the failure, the system should continue operating using replica nodes, and all data should remain accessible. Finally, the script verifies recovery by checking that when the failed node is restored, it automatically synchronizes with the cluster and resumes normal operation. Throughout this process, the system maintains zero data loss - every document that was indexed before the failure remains available, and all operations continue to succeed. This demonstrates the resilience and reliability that are essential for production-grade distributed systems."
 
 **Commands**:
 ```bash
@@ -326,7 +314,7 @@ python3 fault_tolerance_demo_script.py --api-url http://localhost:8000
 
 #### 4:45 - 5:00 | Measurement Scripts Summary
 **Screen**: Terminal showing results
-**Narration**: "We also have measurement scripts for query latency, replication lag, and horizontal scalability. These demonstrate the distributed database concepts."
+**Narration**: "In addition to throughput and fault tolerance testing, we have specialized measurement scripts that evaluate specific aspects of distributed database performance. The query latency measurement script analyzes how quickly the system responds to various types of queries, including simple lookups, complex boolean queries, and aggregations. This is important because query performance directly impacts user experience. The replication lag measurement script evaluates the time it takes for data written to one node to be replicated to other nodes in the cluster. Low replication lag is crucial for maintaining data consistency and ensuring that all users see the same data regardless of which node handles their request. The horizontal scalability measurement script tests how the system performs as we add more nodes to the cluster, measuring whether throughput increases linearly with additional resources, which is a key characteristic of well-designed distributed systems. The data availability measurement script verifies that data remains accessible under various failure scenarios, and the dashboard latency script measures the end-to-end performance from user request to response display. Together, these scripts provide comprehensive validation of the distributed database concepts we've implemented, including replication, sharding, consistency, and availability. The results from these tests demonstrate that our platform meets the performance and reliability requirements expected from enterprise-grade distributed systems."
 
 **Commands** (quick demo):
 ```bash

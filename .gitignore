@@ -46,6 +46,7 @@ scripts/data_1m.json
 
 # Test results
 *_results_*.json
+*_results.json
 *_176*.json
 test_results/
 
